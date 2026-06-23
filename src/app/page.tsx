@@ -1,4 +1,8 @@
-import Map from "./Map";
+"use client";
+
+import dynamic from "next/dynamic";
+
+const Map = dynamic(() => import("./Map"), { ssr: false });
 
 export default function Home() {
   return <Map />;
