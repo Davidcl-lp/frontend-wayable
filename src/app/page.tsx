@@ -1,3 +1,5 @@
+import Map from "./Map";
+
 export default function Home() {
-  return <main>Wayable</main>;
+  return <Map />;
 }
