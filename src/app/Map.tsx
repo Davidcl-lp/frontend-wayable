@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { MapContainer, TileLayer, Marker, CircleMarker, useMapEvents } from "react-leaflet";
+import { MapContainer, TileLayer, Marker, Polyline, useMapEvents } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
@@ -35,14 +35,15 @@ function ClickHandler(props: { onClick: (lat: number, lon: number) => void }) {
 
 export default function Map() {
   const [points, setPoints] = useState<number[][]>([]);
-  const [nodes, setNodes] = useState<Node[]>([]);
+  const [route, setRoute] = useState<number[][]>([]);
+  const [routeDistance, setRouteDistance] = useState(0);
   const [loading, setLoading] = useState(false);
 
   async function handleClick(lat: number, lon: number) {
     if (loading) return;
     if (points.length >= 2) {
       setPoints([[lat, lon]]);
-      setNodes([]);
+      setRoute([]);
       return;
     }
     const newPoints = [...points, [lat, lon]];
@@ -51,7 +52,7 @@ export default function Map() {
       setLoading(true);
       try {
         const res = await fetch(
-          "http://localhost:8000/nodes/nearby?originLatitude=" +
+          "http://localhost:8000/route?originLatitude=" +
             newPoints[0][0] +
             "&originLongitude=" +
             newPoints[0][1] +
@@ -61,10 +62,15 @@ export default function Map() {
             newPoints[1][1],
         );
         const data = await res.json();
-        setNodes(data.nodes);
+        if (data.error) {
+          alert("No se encontró ruta");
+        } else {
+          setRoute(data.points);
+          setRouteDistance(data.distance);
+        }
       } catch (error) {
         console.log(error);
-        alert("Error al pedir los nodos");
+        alert("Error al pedir la ruta");
       }
       setLoading(false);
     }
@@ -81,9 +87,9 @@ export default function Map() {
         {points.map((p, i) => (
           <Marker key={i} position={[p[0], p[1]]} icon={redIcon} />
         ))}
-        {nodes.map((n) => (
-          <CircleMarker key={n.id} center={[n.lat, n.lon]} radius={2} pathOptions={{ color: "#1d4ed8", weight: 1 }} />
-        ))}
+        {route.length > 0 && (
+          <Polyline positions={route.map((p) => [p[0], p[1]])} pathOptions={{ color: "#1d4ed8", weight: 5 }} />
+        )}
       </MapContainer>
       <div
         style={{
@@ -99,10 +105,10 @@ export default function Map() {
         }}
       >
         {loading
-          ? "Cargando nodos..."
+          ? "Calculando ruta..."
           : points.length < 2
             ? "Haz click en el mapa para poner el " + (points.length === 0 ? "origen" : "destino")
-            : nodes.length + " nodos. Haz click para empezar otra vez"}
+            : "Ruta de " + Math.round(routeDistance * 1000) + " m. Haz click para empezar otra vez"}
       </div>
     </div>
   );
