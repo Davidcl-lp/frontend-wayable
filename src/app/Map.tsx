@@ -5,11 +5,18 @@ import { MapContainer, TileLayer, Marker, Polyline, useMapEvents } from "react-l
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
-const redIcon = L.divIcon({
+const originIcon = L.divIcon({
   className: "",
-  html: `<svg width="30" height="42" viewBox="0 0 30 42" xmlns="http://www.w3.org/2000/svg"><path d="M15 0C6.7 0 0 6.7 0 15c0 11.2 15 27 15 27s15-15.8 15-27C30 6.7 23.3 0 15 0z" fill="#e02424" stroke="#7a1010" stroke-width="1.5"/><circle cx="15" cy="15" r="5.5" fill="#ffffff"/></svg>`,
-  iconSize: [30, 42],
-  iconAnchor: [15, 42],
+  html: `<div style="width:34px;height:34px;border-radius:50%;background:#2d8dcc;border:3px solid white;color:white;font-weight:bold;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,0.3)">A</div>`,
+  iconSize: [34, 34],
+  iconAnchor: [17, 17],
+});
+
+const destinationIcon = L.divIcon({
+  className: "",
+  html: `<div style="width:34px;height:34px;border-radius:50%;background:#087f62;border:3px solid white;color:white;font-weight:bold;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,0.3)">B</div>`,
+  iconSize: [34, 34],
+  iconAnchor: [17, 17],
 });
 
 interface Tag {
@@ -78,37 +85,75 @@ export default function Map() {
 
   return (
     <div style={{ position: "relative" }}>
-      <MapContainer center={[28.1, -15.45]} zoom={13} preferCanvas={true} style={{ height: "100vh", width: "100%" }}>
+      <MapContainer center={[28.1235, -15.4363]} zoom={15} zoomControl={false} preferCanvas={true} style={{ height: "100vh", width: "100%" }}>
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
           url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
         <ClickHandler onClick={handleClick} />
         {points.map((p, i) => (
-          <Marker key={i} position={[p[0], p[1]]} icon={redIcon} />
+          <Marker key={i} position={[p[0], p[1]]} icon={i === 0 ? originIcon : destinationIcon} />
         ))}
         {route.length > 0 && (
-          <Polyline positions={route.map((p) => [p[0], p[1]])} pathOptions={{ color: "#1d4ed8", weight: 5 }} />
+          <>
+            <Polyline positions={route.map((p) => [p[0], p[1]])} pathOptions={{ color: "#0f2a36", weight: 11, opacity: 0.55, lineCap: "round", lineJoin: "round" }} />
+            <Polyline positions={route.map((p) => [p[0], p[1]])} pathOptions={{ color: "#1d5fd1", weight: 7, opacity: 0.95, lineCap: "round", lineJoin: "round" }} />
+          </>
         )}
       </MapContainer>
       <div
         style={{
           position: "absolute",
-          top: 10,
-          left: 60,
+          top: 12,
+          left: 12,
+          right: 12,
           zIndex: 1000,
           background: "white",
-          padding: "6px 10px",
-          borderRadius: 6,
-          fontSize: 14,
-          color: "black",
+          padding: "10px 16px",
+          borderRadius: 16,
+          boxShadow: "0 2px 10px rgba(0,0,0,0.15)",
+          display: "flex",
+          alignItems: "center",
+          gap: 8,
         }}
       >
-        {loading
-          ? "Calculando ruta..."
-          : points.length < 2
-            ? "Haz click en el mapa para poner el " + (points.length === 0 ? "origen" : "destino")
-            : "Ruta de " + Math.round(routeDistance * 1000) + " m. Haz click para empezar otra vez"}
+        <span style={{ fontSize: 22, fontWeight: "bold", color: "#102a36" }}>
+          way<span style={{ color: "#15803d" }}>able</span>
+        </span>
+        <span style={{ fontSize: 12, color: "#52666d", background: "#eceff0", padding: "2px 8px", borderRadius: 999 }}>
+          Beta · Solo Canarias
+        </span>
+      </div>
+      <div
+        style={{
+          position: "absolute",
+          bottom: 16,
+          left: 12,
+          right: 12,
+          zIndex: 1000,
+          background: "white",
+          padding: "14px 18px",
+          borderRadius: 16,
+          boxShadow: "0 2px 10px rgba(0,0,0,0.15)",
+          color: "#102a36",
+        }}
+      >
+        {loading ? (
+          <p style={{ margin: 0 }}>Calculando ruta...</p>
+        ) : points.length < 2 ? (
+          <p style={{ margin: 0 }}>
+            Toca el mapa para elegir el <b>{points.length === 0 ? "origen" : "destino"}</b>
+          </p>
+        ) : (
+          <div>
+            <p style={{ margin: 0, fontSize: 20, fontWeight: "bold" }}>
+              {routeDistance < 1 ? Math.round(routeDistance * 1000) + " m" : routeDistance.toFixed(1) + " km"}
+            </p>
+            <p style={{ margin: 0, fontSize: 14, color: "#52666d" }}>
+              Unos {Math.max(1, Math.round((routeDistance / 4.5) * 60))} min andando. Toca el mapa para empezar otra vez
+            </p>
+          </div>
+        )}
       </div>
     </div>
   );
