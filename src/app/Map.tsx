@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { MapContainer, TileLayer, Marker, Polyline, useMapEvents } from "react-leaflet";
 import L from "leaflet";
+import { formatDistance, walkingMinutes } from "./formatRoute";
 import "leaflet/dist/leaflet.css";
 
 const originIcon = L.divIcon({
@@ -147,10 +148,10 @@ export default function Map() {
         ) : (
           <div>
             <p style={{ margin: 0, fontSize: 20, fontWeight: "bold" }}>
-              {routeDistance < 1 ? Math.round(routeDistance * 1000) + " m" : routeDistance.toFixed(1) + " km"}
+              {formatDistance(routeDistance)}
             </p>
             <p style={{ margin: 0, fontSize: 14, color: "#52666d" }}>
-              Unos {Math.max(1, Math.round((routeDistance / 4.5) * 60))} min andando. Toca el mapa para empezar otra vez
+              Unos {walkingMinutes(routeDistance)} min andando. Toca el mapa para empezar otra vez
             </p>
           </div>
         )}
