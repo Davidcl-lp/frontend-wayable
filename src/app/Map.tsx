@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import Link from "next/link";
 import { MapContainer, TileLayer, Marker, Polyline, useMapEvents } from "react-leaflet";
 import L from "leaflet";
 import { formatDistance, walkingMinutes } from "./formatRoute";
@@ -46,6 +47,29 @@ export default function Map() {
   const [route, setRoute] = useState<number[][]>([]);
   const [routeDistance, setRouteDistance] = useState(0);
   const [loading, setLoading] = useState(false);
+  const [userName, setUserName] = useState("");
+
+  useEffect(() => {
+    const token = localStorage.getItem("accessToken");
+    if (!token) return;
+    fetch("http://localhost:8000/api/auth/me", { headers: { Authorization: "Bearer " + token } })
+      .then((res) => {
+        if (!res.ok) {
+          localStorage.removeItem("accessToken");
+          return null;
+        }
+        return res.json();
+      })
+      .then((data) => {
+        if (data) setUserName(data.displayName);
+      })
+      .catch((err) => console.log(err));
+  }, []);
+
+  function logout() {
+    localStorage.removeItem("accessToken");
+    setUserName("");
+  }
 
   async function handleClick(lat: number, lon: number) {
     if (loading) return;
@@ -124,6 +148,20 @@ export default function Map() {
         <span style={{ fontSize: 12, color: "#52666d", background: "#eceff0", padding: "2px 8px", borderRadius: 999 }}>
           Beta · Solo Canarias
         </span>
+        <div style={{ marginLeft: "auto", fontSize: 14 }}>
+          {userName ? (
+            <span style={{ color: "#102a36" }}>
+              Hola, <b>{userName}</b>{" "}
+              <button onClick={logout} style={{ color: "#087f62", fontWeight: "bold", marginLeft: 8 }}>
+                Salir
+              </button>
+            </span>
+          ) : (
+            <Link href="/login" style={{ color: "#087f62", fontWeight: "bold" }}>
+              Entrar
+            </Link>
+          )}
+        </div>
       </div>
       <div
         style={{
