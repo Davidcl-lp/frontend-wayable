@@ -23,6 +23,7 @@ export default function SignUpPage() {
     try {
       const res = await fetch("http://localhost:8000/api/auth/register", {
         method: "POST",
+        credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: email, displayName: displayName, password: password }),
       });
