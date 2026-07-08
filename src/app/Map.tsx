@@ -50,9 +50,7 @@ export default function Map() {
   const [userName, setUserName] = useState("");
 
   useEffect(() => {
-    const token = localStorage.getItem("accessToken");
-    if (!token) return;
-    fetch("http://localhost:8000/api/auth/me", { headers: { Authorization: "Bearer " + token } })
+    fetch("http://localhost:8000/api/auth/refresh", { method: "POST", credentials: "include" })
       .then((res) => {
         if (!res.ok) {
           localStorage.removeItem("accessToken");
@@ -61,12 +59,20 @@ export default function Map() {
         return res.json();
       })
       .then((data) => {
-        if (data) setUserName(data.displayName);
+        if (data) {
+          localStorage.setItem("accessToken", data.accessToken);
+          setUserName(data.user.displayName);
+        }
       })
       .catch((err) => console.log(err));
   }, []);
 
-  function logout() {
+  async function logout() {
+    try {
+      await fetch("http://localhost:8000/api/auth/logout", { method: "POST", credentials: "include" });
+    } catch (err) {
+      console.log(err);
+    }
     localStorage.removeItem("accessToken");
     setUserName("");
   }
