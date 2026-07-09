@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { MapContainer, TileLayer, Marker, Polyline, useMapEvents } from "react-leaflet";
 import L from "leaflet";
@@ -49,7 +49,11 @@ export default function Map() {
   const [loading, setLoading] = useState(false);
   const [userName, setUserName] = useState("");
 
+  const refreshed = useRef(false);
+
   useEffect(() => {
+    if (refreshed.current) return;
+    refreshed.current = true;
     fetch("http://localhost:8000/api/auth/refresh", { method: "POST", credentials: "include" })
       .then((res) => {
         if (!res.ok) {
