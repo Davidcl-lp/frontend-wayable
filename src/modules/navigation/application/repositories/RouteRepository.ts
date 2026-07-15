@@ -1,0 +1,12 @@
+import { GeoCoordinate } from "../../domain/models/GeoCoordinate";
+import { RoutePath } from "../../domain/models/RoutePath";
+
+export interface FindRouteRequest {
+  readonly origin: GeoCoordinate;
+  readonly destination: GeoCoordinate;
+  readonly signal?: AbortSignal;
+}
+
+export interface RouteRepository {
+  findRoute(request: FindRouteRequest): Promise<RoutePath>;
+}
