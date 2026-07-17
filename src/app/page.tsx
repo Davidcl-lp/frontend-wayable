@@ -1,9 +1,5 @@
-"use client";
+import { ExploreScreen } from "@/modules/navigation/presentation/screens/ExploreScreen";
 
-import dynamic from "next/dynamic";
-
-const Map = dynamic(() => import("./Map"), { ssr: false });
-
-export default function Home() {
-  return <Map />;
+export default function HomePage(): React.JSX.Element {
+  return <ExploreScreen />;
 }
