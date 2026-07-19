@@ -16,10 +16,11 @@ export function PasswordField(props: PasswordFieldProps): React.JSX.Element {
       type={isVisible ? "text" : "password"}
       trailingAction={
         <IconButton
-          label="Mostrar contraseña"
+          label={isVisible ? "Ocultar contraseña" : "Mostrar contraseña"}
           icon={isVisible ? <FiEyeOff /> : <FiEye />}
           appearance="transparent"
           size="small"
+          aria-pressed={isVisible}
           onClick={(): void => setIsVisible(!isVisible)}
         />
       }
