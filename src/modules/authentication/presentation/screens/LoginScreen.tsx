@@ -1,16 +1,32 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { FormEvent, useEffect } from "react";
+import { FiLock, FiMail } from "react-icons/fi";
+import { Button, ButtonLink } from "@/shared/components/Button";
+import { Notice } from "@/shared/components/Notice";
+import { TextField } from "@/shared/components/TextField";
+import { getSafeReturnPath } from "@/shared/utils/getSafeReturnPath";
+import { AuthenticationPageFrame } from "../components/AuthenticationPageFrame";
+import { PasswordField } from "../components/PasswordField";
 import { useAuthentication } from "../hooks/useAuthentication";
 
 export function LoginScreen(): React.JSX.Element {
   const router = useRouter();
+  const searchParameters = useSearchParams();
   const authentication = useAuthentication();
   const { clearError } = authentication;
+  const returnPath = getSafeReturnPath(searchParameters.get("volver"), "/");
+  const signupHref = returnPath === "/" ? "/signup" : `/signup?volver=${encodeURIComponent(returnPath)}`;
 
   useEffect((): void => clearError(), [clearError]);
+
+  useEffect((): void => {
+    if (authentication.status === "authenticated") {
+      router.replace(returnPath);
+    }
+  }, [authentication.status, returnPath, router]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
@@ -21,34 +37,31 @@ export function LoginScreen(): React.JSX.Element {
         email: String(formData.get("email") ?? ""),
         password: String(formData.get("password") ?? ""),
       });
-      router.push("/");
+      router.replace(returnPath);
     } catch {
       return;
     }
   }
 
   return (
-    <div style={{ maxWidth: 400, margin: "60px auto", padding: 24, color: "#102a36" }}>
-      <h1 style={{ fontSize: 28, fontWeight: "bold", marginBottom: 24 }}>
-        Entrar en way<span style={{ color: "#15803d" }}>able</span>
-      </h1>
-      <form onSubmit={handleSubmit}>
-        <label htmlFor="login-email" style={{ display: "block", marginBottom: 4 }}>Email</label>
-        <input id="login-email" name="email" type="email" autoComplete="email" required style={{ width: "100%", padding: 10, border: "1px solid #bdccc5", borderRadius: 10, marginBottom: 16 }} />
-        <label htmlFor="login-password" style={{ display: "block", marginBottom: 4 }}>Contraseña</label>
-        <input id="login-password" name="password" type="password" autoComplete="current-password" required style={{ width: "100%", padding: 10, border: "1px solid #bdccc5", borderRadius: 10, marginBottom: 16 }} />
-        {authentication.errorMessage && <p style={{ color: "#aa3441", marginBottom: 16 }}>{authentication.errorMessage}</p>}
-        <button
-          type="submit"
-          disabled={authentication.pendingAction === "login"}
-          style={{ width: "100%", padding: 12, background: "#087f62", color: "white", borderRadius: 10, fontWeight: "bold" }}
-        >
-          {authentication.pendingAction === "login" ? "Entrando..." : "Entrar"}
-        </button>
+    <AuthenticationPageFrame
+      screenTitle="Iniciar sesión"
+      backHref="/"
+      showBrand
+      eyebrow="Continúa tu camino"
+      title={<>Qué bien verte<br />por aquí.</>}
+      description="Accede a tus preferencias de accesibilidad."
+    >
+      <form className="auth-form" onSubmit={handleSubmit}>
+        <TextField id="login-email" name="email" type="email" label="Correo electrónico" placeholder="tu@correo.com" leadingIcon={<FiMail />} autoComplete="email" required />
+        <PasswordField id="login-password" name="password" label="Contraseña" placeholder="Introduce tu contraseña" leadingIcon={<FiLock />} autoComplete="current-password" required />
+        {authentication.errorMessage && <Notice tone="danger" role="alert">{authentication.errorMessage}</Notice>}
+        <Button size="large" fullWidth type="submit" isLoading={authentication.pendingAction === "login"}>Entrar</Button>
       </form>
-      <p style={{ marginTop: 16 }}>
-        ¿No tienes cuenta? <Link href="/signup" style={{ color: "#087f62", fontWeight: "bold" }}>Regístrate</Link>
+      <ButtonLink href={signupHref} variant="secondary" size="large" fullWidth>Crear una cuenta</ButtonLink>
+      <p className="screen-note screen-note--center">
+        También puedes <Link href="/" className="text-link">explorar el mapa sin cuenta</Link>.
       </p>
-    </div>
+    </AuthenticationPageFrame>
   );
 }

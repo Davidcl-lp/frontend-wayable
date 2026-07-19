@@ -1,19 +1,35 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { FormEvent, useEffect, useState } from "react";
+import { FiLock, FiMail, FiUser } from "react-icons/fi";
+import { Button } from "@/shared/components/Button";
+import { Notice } from "@/shared/components/Notice";
+import { TextField } from "@/shared/components/TextField";
+import { getSafeReturnPath } from "@/shared/utils/getSafeReturnPath";
+import { AuthenticationPageFrame } from "../components/AuthenticationPageFrame";
+import { PasswordField } from "../components/PasswordField";
 import { useAuthentication } from "../hooks/useAuthentication";
 
 const minimumPasswordLength = 8;
 
 export function SignUpScreen(): React.JSX.Element {
   const router = useRouter();
+  const searchParameters = useSearchParams();
   const authentication = useAuthentication();
   const { clearError } = authentication;
   const [validationMessage, setValidationMessage] = useState<string | null>(null);
+  const returnPath = getSafeReturnPath(searchParameters.get("volver"), "/");
+  const loginHref = returnPath === "/" ? "/login" : `/login?volver=${encodeURIComponent(returnPath)}`;
 
   useEffect((): void => clearError(), [clearError]);
+
+  useEffect((): void => {
+    if (authentication.status === "authenticated") {
+      router.replace(returnPath);
+    }
+  }, [authentication.status, returnPath, router]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
@@ -32,7 +48,7 @@ export function SignUpScreen(): React.JSX.Element {
         email: String(formData.get("email") ?? ""),
         password,
       });
-      router.push("/");
+      router.replace(returnPath);
     } catch {
       return;
     }
@@ -41,29 +57,23 @@ export function SignUpScreen(): React.JSX.Element {
   const errorMessage = validationMessage ?? authentication.errorMessage;
 
   return (
-    <div style={{ maxWidth: 400, margin: "60px auto", padding: 24, color: "#102a36" }}>
-      <h1 style={{ fontSize: 28, fontWeight: "bold", marginBottom: 24 }}>
-        Crear cuenta en way<span style={{ color: "#15803d" }}>able</span>
-      </h1>
-      <form onSubmit={handleSubmit}>
-        <label htmlFor="signup-name" style={{ display: "block", marginBottom: 4 }}>Nombre</label>
-        <input id="signup-name" name="displayName" type="text" autoComplete="name" required style={{ width: "100%", padding: 10, border: "1px solid #bdccc5", borderRadius: 10, marginBottom: 16 }} />
-        <label htmlFor="signup-email" style={{ display: "block", marginBottom: 4 }}>Email</label>
-        <input id="signup-email" name="email" type="email" autoComplete="email" required style={{ width: "100%", padding: 10, border: "1px solid #bdccc5", borderRadius: 10, marginBottom: 16 }} />
-        <label htmlFor="signup-password" style={{ display: "block", marginBottom: 4 }}>Contraseña</label>
-        <input id="signup-password" name="password" type="password" autoComplete="new-password" required style={{ width: "100%", padding: 10, border: "1px solid #bdccc5", borderRadius: 10, marginBottom: 16 }} />
-        {errorMessage && <p style={{ color: "#aa3441", marginBottom: 16 }}>{errorMessage}</p>}
-        <button
-          type="submit"
-          disabled={authentication.pendingAction === "register"}
-          style={{ width: "100%", padding: 12, background: "#087f62", color: "white", borderRadius: 10, fontWeight: "bold" }}
-        >
-          {authentication.pendingAction === "register" ? "Creando cuenta..." : "Crear cuenta"}
-        </button>
+    <AuthenticationPageFrame
+      screenTitle="Crear cuenta"
+      backHref="/"
+      eyebrow="Bienvenida a Wayable"
+      title={<>Tu próximo camino<br />empieza aquí.</>}
+      description="Guarda tus preferencias de accesibilidad."
+    >
+      <form className="auth-form" onSubmit={handleSubmit}>
+        <TextField id="display-name" name="displayName" label="Nombre público" placeholder="Tu nombre o un alias" leadingIcon={<FiUser />} autoComplete="nickname" minLength={2} maxLength={80} required />
+        <TextField id="email" name="email" type="email" label="Correo electrónico" placeholder="tu@correo.com" leadingIcon={<FiMail />} autoComplete="email" required />
+        <PasswordField id="password" name="password" label="Contraseña" placeholder="Crea una contraseña" leadingIcon={<FiLock />} hint="Usa al menos 8 caracteres." autoComplete="new-password" maxLength={128} required />
+        {errorMessage && <Notice tone="danger" role="alert">{errorMessage}</Notice>}
+        <Button size="large" fullWidth type="submit" isLoading={authentication.pendingAction === "register"}>Crear mi cuenta</Button>
       </form>
-      <p style={{ marginTop: 16 }}>
-        ¿Ya tienes cuenta? <Link href="/login" style={{ color: "#087f62", fontWeight: "bold" }}>Entra</Link>
+      <p className="screen-note screen-note--center">
+        ¿Ya tienes cuenta? <Link href={loginHref} className="text-link">Inicia sesión</Link>
       </p>
-    </div>
+    </AuthenticationPageFrame>
   );
 }
