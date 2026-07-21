@@ -1,5 +1,6 @@
 import { publicEnvironment } from "@/shared/config/publicEnvironment";
 import { LoginService } from "../application/services/LoginService";
+import { LogoutAllSessionsService } from "../application/services/LogoutAllSessionsService";
 import { LogoutService } from "../application/services/LogoutService";
 import { RegisterAccountService } from "../application/services/RegisterAccountService";
 import { RestoreSessionService } from "../application/services/RestoreSessionService";
@@ -11,6 +12,7 @@ export interface AuthenticationDependencies {
   readonly loginService: LoginService;
   readonly restoreSessionService: RestoreSessionService;
   readonly logoutService: LogoutService;
+  readonly logoutAllSessionsService: LogoutAllSessionsService;
 }
 
 export function createAuthenticationDependencies(): AuthenticationDependencies {
@@ -24,5 +26,6 @@ export function createAuthenticationDependencies(): AuthenticationDependencies {
     loginService: new LoginService(repository),
     restoreSessionService: new RestoreSessionService(repository),
     logoutService: new LogoutService(repository),
+    logoutAllSessionsService: new LogoutAllSessionsService(repository),
   };
 }

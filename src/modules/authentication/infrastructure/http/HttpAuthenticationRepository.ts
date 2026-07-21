@@ -54,6 +54,13 @@ export class HttpAuthenticationRepository implements AuthenticationRepository {
     await this.requestEmpty("/api/auth/logout", { method: "POST" });
   }
 
+  public async logoutAll(accessToken: string): Promise<void> {
+    await this.requestEmpty("/api/auth/logout-all", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+  }
+
   private async requestSession(
     path: string,
     request: RequestInit,
