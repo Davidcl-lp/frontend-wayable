@@ -149,6 +149,7 @@ export function AuthenticationProvider({
     setErrorMessage(null);
     try {
       await dependencies.logoutAllSessionsService.execute(session.accessToken);
+      clearSession();
     } catch (error: unknown) {
       setErrorMessage(getErrorMessage(error));
       throw error;
