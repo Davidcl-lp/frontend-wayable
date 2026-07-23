@@ -91,6 +91,14 @@ export function ExploreScreen(): React.JSX.Element {
               >
                 Salir
               </button>
+              <button
+                onClick={(): void => {
+                  void authentication.logoutAll().catch((): void => undefined);
+                }}
+                style={{ color: "#52666d", marginLeft: 8 }}
+              >
+                Salir de todos los dispositivos
+              </button>
             </span>
           ) : (
             <Link href="/login" style={{ color: "#087f62", fontWeight: "bold" }}>

@@ -9,4 +9,5 @@ export interface AuthenticationRepository {
   login(request: LoginRequest): Promise<AuthenticationSession>;
   refresh(): Promise<AuthenticationSession>;
   logout(): Promise<void>;
+  logoutAll(accessToken: string): Promise<void>;
 }

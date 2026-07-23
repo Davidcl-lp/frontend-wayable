@@ -12,7 +12,7 @@ import { AuthenticationPageFrame } from "../components/AuthenticationPageFrame";
 import { PasswordField } from "../components/PasswordField";
 import { useAuthentication } from "../hooks/useAuthentication";
 
-const minimumPasswordLength = 8;
+const minimumPasswordLength = 12;
 
 export function SignUpScreen(): React.JSX.Element {
   const router = useRouter();
@@ -38,7 +38,7 @@ export function SignUpScreen(): React.JSX.Element {
     setValidationMessage(null);
 
     if (password.length < minimumPasswordLength) {
-      setValidationMessage("La contraseña tiene que tener al menos 8 caracteres");
+      setValidationMessage("La contraseña tiene que tener al menos 12 caracteres");
       return;
     }
 
@@ -68,6 +68,7 @@ export function SignUpScreen(): React.JSX.Element {
         <TextField id="display-name" name="displayName" label="Nombre público" placeholder="Tu nombre o un alias" leadingIcon={<FiUser />} autoComplete="nickname" minLength={2} maxLength={80} required />
         <TextField id="email" name="email" type="email" label="Correo electrónico" placeholder="tu@correo.com" leadingIcon={<FiMail />} autoComplete="email" required />
         <PasswordField id="password" name="password" label="Contraseña" placeholder="Crea una contraseña" leadingIcon={<FiLock />} hint="Usa al menos 8 caracteres." autoComplete="new-password" maxLength={128} required />
+        <PasswordField id="password" name="password" label="Contraseña" placeholder="Crea una contraseña" leadingIcon={<FiLock />} hint="Usa al menos 12 caracteres." autoComplete="new-password" minLength={12} maxLength={128} required />
         {errorMessage && <Notice tone="danger" role="alert">{errorMessage}</Notice>}
         <Button size="large" fullWidth type="submit" isLoading={authentication.pendingAction === "register"}>Crear mi cuenta</Button>
       </form>

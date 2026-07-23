@@ -39,6 +39,9 @@ function getErrorMessage(error: unknown): string {
     if (error.statusCode === 409) {
       return "Ya hay una cuenta con ese email";
     }
+    if (error.statusCode === 429) {
+      return "Demasiados intentos, espera un poco";
+    }
     if (error.statusCode === 400) {
       return "Revisa los datos";
     }
@@ -136,6 +139,25 @@ export function AuthenticationProvider({
     }
   }, [clearSession]);
 
+  const logoutAll = useCallback(async (): Promise<void> => {
+    if (session === null) {
+      clearSession();
+      return;
+    }
+
+    setPendingAction("logout-all");
+    setErrorMessage(null);
+    try {
+      await dependencies.logoutAllSessionsService.execute(session.accessToken);
+      clearSession();
+    } catch (error: unknown) {
+      setErrorMessage(getErrorMessage(error));
+      throw error;
+    } finally {
+      setPendingAction(null);
+    }
+  }, [clearSession, session]);
+
   const clearError = useCallback((): void => setErrorMessage(null), []);
 
   const contextValue = useMemo<AuthenticationContextValue>(
@@ -148,6 +170,7 @@ export function AuthenticationProvider({
       register,
       login,
       logout,
+      logoutAll,
       clearError,
     }),
     [
@@ -155,6 +178,7 @@ export function AuthenticationProvider({
       errorMessage,
       login,
       logout,
+      logoutAll,
       pendingAction,
       register,
       session,

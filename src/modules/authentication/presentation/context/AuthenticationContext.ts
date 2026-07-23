@@ -14,7 +14,8 @@ export type AuthenticationStatus =
 export type AuthenticationAction =
   | "register"
   | "login"
-  | "logout";
+  | "logout"
+  | "logout-all";
 
 export interface AuthenticationContextValue {
   readonly status: AuthenticationStatus;
@@ -25,6 +26,7 @@ export interface AuthenticationContextValue {
   register(request: RegisterAccountRequest): Promise<void>;
   login(request: LoginRequest): Promise<void>;
   logout(): Promise<void>;
+  logoutAll(): Promise<void>;
   clearError(): void;
 }
 
