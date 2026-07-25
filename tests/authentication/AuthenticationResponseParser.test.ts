@@ -6,6 +6,7 @@ function userBody(overrides: Record<string, unknown> = {}): Record<string, unkno
     id: "user-1",
     email: "persona.prueba@example.test",
     displayName: "Persona de Prueba",
+    accessibilityProfile: "wheelchair",
     ...overrides,
   };
 }
@@ -27,6 +28,11 @@ describe("AuthenticationResponseParser", (): void => {
     expect(session.accessToken).toBe("header.payload.signature");
     expect(session.accessTokenExpiresAt.toISOString()).toBe("2026-08-04T10:15:00.000Z");
     expect(session.user.displayName).toBe("Persona de Prueba");
+    expect(session.user.accessibilityProfile).toBe("wheelchair");
+  });
+
+  it("accepts an account without an accessibility profile", (): void => {
+    expect(parser.parseUser(userBody({ accessibilityProfile: null })).accessibilityProfile).toBeNull();
   });
 
   it.each([
@@ -34,6 +40,7 @@ describe("AuthenticationResponseParser", (): void => {
     [{ accessTokenExpiresAt: "no es una fecha" }],
     [{ user: null }],
     [{ user: userBody({ email: 3 }) }],
+    [{ user: userBody({ accessibilityProfile: "flying" }) }],
   ])("rejects the invalid session %j", (overrides: Record<string, unknown>): void => {
     expect((): unknown => parser.parse(sessionBody(overrides))).toThrow(Error);
   });

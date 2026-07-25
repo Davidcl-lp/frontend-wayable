@@ -3,6 +3,10 @@ import {
   RegisterAccountRequest,
 } from "../../application/contracts/AuthenticationRequests";
 import { AuthenticationRepository } from "../../application/repositories/AuthenticationRepository";
+import {
+  AuthenticatedUser,
+  UserAccessibilityProfile,
+} from "../../domain/models/AuthenticatedUser";
 import { AuthenticationSession } from "../../domain/models/AuthenticationSession";
 import { AuthenticationRequestError } from "./AuthenticationRequestError";
 import { AuthenticationResponseParser } from "./AuthenticationResponseParser";
@@ -59,6 +63,23 @@ export class HttpAuthenticationRepository implements AuthenticationRepository {
       method: "POST",
       headers: { Authorization: `Bearer ${accessToken}` },
     });
+  }
+
+  public async updateAccessibilityProfile(
+    accessToken: string,
+    accessibilityProfile: UserAccessibilityProfile | null,
+  ): Promise<AuthenticatedUser> {
+    const response = await this.send("/api/auth/me/accessibility-profile", {
+      method: "PUT",
+      headers: { Authorization: `Bearer ${accessToken}` },
+      body: JSON.stringify({ accessibilityProfile }),
+    });
+    const responseBody: unknown = await response.json().catch((): null => null);
+    if (!response.ok) {
+      throw this.createRequestError(response, responseBody);
+    }
+
+    return this.parser.parseUser(responseBody);
   }
 
   private async requestSession(

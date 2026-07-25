@@ -5,7 +5,10 @@ import {
   LoginRequest,
   RegisterAccountRequest,
 } from "../../application/contracts/AuthenticationRequests";
-import { AuthenticatedUser } from "../../domain/models/AuthenticatedUser";
+import {
+  AuthenticatedUser,
+  UserAccessibilityProfile,
+} from "../../domain/models/AuthenticatedUser";
 
 export type AuthenticationStatus =
   | "restoring"
@@ -15,7 +18,8 @@ export type AuthenticationAction =
   | "register"
   | "login"
   | "logout"
-  | "logout-all";
+  | "logout-all"
+  | "update-needs";
 
 export interface AuthenticationContextValue {
   readonly status: AuthenticationStatus;
@@ -27,6 +31,7 @@ export interface AuthenticationContextValue {
   login(request: LoginRequest): Promise<void>;
   logout(): Promise<void>;
   logoutAll(): Promise<void>;
+  updateAccessibilityProfile(accessibilityProfile: UserAccessibilityProfile | null): Promise<void>;
   clearError(): void;
 }
 
