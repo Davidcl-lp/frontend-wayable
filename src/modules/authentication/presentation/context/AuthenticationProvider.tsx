@@ -15,6 +15,7 @@ import {
   AuthenticationDependencies,
   createAuthenticationDependencies,
 } from "../../composition/createAuthenticationDependencies";
+import { UserAccessibilityProfile } from "../../domain/models/AuthenticatedUser";
 import { AuthenticationSession } from "../../domain/models/AuthenticationSession";
 import { AuthenticationRequestError } from "../../infrastructure/http/AuthenticationRequestError";
 import {
@@ -158,6 +159,38 @@ export function AuthenticationProvider({
     }
   }, [clearSession, session]);
 
+  const updateAccessibilityProfile = useCallback(
+    async (accessibilityProfile: UserAccessibilityProfile | null): Promise<void> => {
+      if (session === null) {
+        throw new Error("Inicia sesión para guardar tus necesidades en tu cuenta.");
+      }
+
+      setPendingAction("update-needs");
+      setErrorMessage(null);
+      try {
+        const user = await dependencies.updateAccessibilityProfileService.execute(
+          session.accessToken,
+          accessibilityProfile,
+        );
+        setSession((current: AuthenticationSession | null): AuthenticationSession | null =>
+          current === null
+            ? null
+            : new AuthenticationSession({
+              user,
+              accessToken: current.accessToken,
+              accessTokenExpiresAt: current.accessTokenExpiresAt,
+            }),
+        );
+      } catch (error: unknown) {
+        setErrorMessage(getErrorMessage(error));
+        throw error;
+      } finally {
+        setPendingAction(null);
+      }
+    },
+    [session],
+  );
+
   const clearError = useCallback((): void => setErrorMessage(null), []);
 
   const contextValue = useMemo<AuthenticationContextValue>(
@@ -171,6 +204,7 @@ export function AuthenticationProvider({
       login,
       logout,
       logoutAll,
+      updateAccessibilityProfile,
       clearError,
     }),
     [
@@ -183,6 +217,7 @@ export function AuthenticationProvider({
       register,
       session,
       status,
+      updateAccessibilityProfile,
     ],
   );
 

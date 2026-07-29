@@ -83,6 +83,9 @@ export function ExploreScreen(): React.JSX.Element {
           {authentication.user !== null ? (
             <span style={{ color: "#102a36" }}>
               Hola, <b>{authentication.user.displayName}</b>{" "}
+              <Link href="/necesidades" style={{ color: "#087f62", fontWeight: "bold", marginLeft: 8 }}>
+                Mis necesidades
+              </Link>
               <button
                 onClick={(): void => {
                   void authentication.logout().catch((): void => undefined);
