@@ -7,7 +7,8 @@ import { createNavigationDependencies } from "../../composition/createNavigation
 import { GeoCoordinate } from "../../domain/models/GeoCoordinate";
 import { RoutePath } from "../../domain/models/RoutePath";
 import { LazyNavigationMap } from "../components/LazyNavigationMap";
-import { formatDistance, formatWalkingDuration } from "../utils/formatRouteMetrics";
+import { formatDistance, formatDuration } from "../utils/formatRouteMetrics";
+import { routeWarningLabels } from "../routeWarningLabels";
 
 const dependencies = createNavigationDependencies();
 
@@ -33,6 +34,7 @@ export function ExploreScreen(): React.JSX.Element {
       const plannedRoute = await dependencies.planRouteService.execute({
         origin,
         destination: coordinate,
+        accessibilityProfile: authentication.user?.accessibilityProfile ?? "wheelchair",
       });
       if (plannedRoute.isEmpty) {
         alert("No se encontró ruta");
@@ -136,8 +138,11 @@ export function ExploreScreen(): React.JSX.Element {
               {formatDistance(routePath.distanceMeters)}
             </p>
             <p style={{ margin: 0, fontSize: 14, color: "#52666d" }}>
-              Unos {formatWalkingDuration(routePath.distanceMeters)} andando. Toca el mapa para empezar otra vez
+              Unos {formatDuration(routePath.estimatedDurationSeconds)}. Datos de accesibilidad: {Math.round(routePath.accessibility.dataCoverage * 100)} %
             </p>
+            {routePath.accessibility.warningCodes.map((code) => (
+              <p key={code} style={{ margin: 0, fontSize: 13, color: "#9a5b00" }}>⚠ {routeWarningLabels[code]}</p>
+            ))}
           </div>
         )}
       </div>
