@@ -12,8 +12,8 @@ import "leaflet/dist/leaflet.css";
 import { CoordinateTuple, GeoCoordinate } from "../../domain/models/GeoCoordinate";
 
 const defaultMapCenter: [number, number] = [28.1235, -15.4363];
-const originMarkerIcon = createMarkerIcon("A", "#2d8dcc");
-const destinationMarkerIcon = createMarkerIcon("B", "#087f62");
+const originMarkerIcon = createMarkerIcon("A", "origin");
+const destinationMarkerIcon = createMarkerIcon("B", "destination");
 
 export const routeLineColors = { route: "#1d5fd1", casing: "#0f2a36" } as const;
 
@@ -36,7 +36,7 @@ export function NavigationMap({
       zoom={15}
       zoomControl={false}
       preferCanvas={true}
-      style={{ height: "100vh", width: "100%" }}
+      className="navigation-map"
     >
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -89,11 +89,14 @@ function RouteLine({ coordinates }: RouteLineProps): React.JSX.Element | null {
   );
 }
 
-function createMarkerIcon(label: string, color: string): L.DivIcon {
+function createMarkerIcon(
+  label: string,
+  variant: "origin" | "destination",
+): L.DivIcon {
   return L.divIcon({
-    className: "",
-    html: `<div style="width:34px;height:34px;border-radius:50%;background:${color};border:3px solid white;color:white;font-weight:bold;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,0.3)">${label}</div>`,
-    iconSize: [34, 34],
-    iconAnchor: [17, 17],
+    className: "wayable-marker-shell",
+    html: `<span class="wayable-marker wayable-marker--${variant}"><span>${label}</span></span>`,
+    iconSize: [38, 46],
+    iconAnchor: [19, 44],
   });
 }

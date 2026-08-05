@@ -8,5 +8,7 @@ export const LazyNavigationMap = dynamic<NavigationMapProps>(
     import("./NavigationMap").then(
       (module): typeof module.NavigationMap => module.NavigationMap,
     ),
-  { ssr: false },
+  {
+    ssr: false,
+  },
 );

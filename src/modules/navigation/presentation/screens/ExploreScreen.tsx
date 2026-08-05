@@ -1,14 +1,27 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
+import { FiLogIn, FiLogOut } from "react-icons/fi";
 import { useAuthentication } from "@/modules/authentication/presentation/hooks/useAuthentication";
+import { AppScreen } from "@/shared/components/AppScreen";
+import { Brand } from "@/shared/components/Brand";
+import { Button, ButtonLink } from "@/shared/components/Button";
+import { LinkCard } from "@/shared/components/LinkCard";
+import { Notice } from "@/shared/components/Notice";
+import { PageIntro } from "@/shared/components/PageIntro";
 import { createNavigationDependencies } from "../../composition/createNavigationDependencies";
+import {
+  accessibilityProfileOptions,
+  AccessibilityProfileOption,
+  AccessibilityProfileType,
+  getAccessibilityProfileOption,
+} from "../../domain/models/AccessibilityProfile";
 import { GeoCoordinate } from "../../domain/models/GeoCoordinate";
-import { RoutePath } from "../../domain/models/RoutePath";
+import { AccessibilityWarningCode, RoutePath } from "../../domain/models/RoutePath";
+import { accessibilityProfileIcons } from "../accessibilityProfileIcons";
 import { LazyNavigationMap } from "../components/LazyNavigationMap";
-import { formatDistance, formatDuration } from "../utils/formatRouteMetrics";
 import { routeWarningLabels } from "../routeWarningLabels";
+import { formatDistance, formatDuration } from "../utils/formatRouteMetrics";
 
 const dependencies = createNavigationDependencies();
 
@@ -18,10 +31,16 @@ export function ExploreScreen(): React.JSX.Element {
   const [destination, setDestination] = useState<GeoCoordinate | null>(null);
   const [routePath, setRoutePath] = useState<RoutePath | null>(null);
   const [isPlanning, setIsPlanning] = useState(false);
+  const [routeError, setRouteError] = useState<string | null>(null);
+  const [chosenProfile, setChosenProfile] = useState<AccessibilityProfileType>("wheelchair");
+  const accountProfile = authentication.user?.accessibilityProfile ?? null;
+  const accessibilityProfile = accountProfile ?? chosenProfile;
+  const isChoosingOrigin = origin === null || destination !== null;
 
   async function handleMapClick(coordinate: GeoCoordinate): Promise<void> {
     if (isPlanning) return;
-    if (origin === null || destination !== null) {
+    setRouteError(null);
+    if (isChoosingOrigin) {
       setOrigin(coordinate);
       setDestination(null);
       setRoutePath(null);
@@ -34,118 +53,118 @@ export function ExploreScreen(): React.JSX.Element {
       const plannedRoute = await dependencies.planRouteService.execute({
         origin,
         destination: coordinate,
-        accessibilityProfile: authentication.user?.accessibilityProfile ?? "wheelchair",
+        accessibilityProfile,
       });
       if (plannedRoute.isEmpty) {
-        alert("No se encontró ruta");
+        setRouteError("No se encontró ruta");
       } else {
         setRoutePath(plannedRoute);
       }
     } catch (error: unknown) {
       console.log(error);
-      alert("Error al pedir la ruta");
+      setRouteError("Error al pedir la ruta");
     } finally {
       setIsPlanning(false);
     }
   }
 
   return (
-    <div style={{ position: "relative" }}>
-      <LazyNavigationMap
-        origin={origin}
-        destination={destination}
-        routeCoordinates={routePath?.toTuples() ?? []}
-        onMapClick={(coordinate: GeoCoordinate): void => {
-          void handleMapClick(coordinate);
-        }}
-      />
-      <div
-        style={{
-          position: "absolute",
-          top: 12,
-          left: 12,
-          right: 12,
-          zIndex: 1000,
-          background: "white",
-          padding: "10px 16px",
-          borderRadius: 16,
-          boxShadow: "0 2px 10px rgba(0,0,0,0.15)",
-          display: "flex",
-          alignItems: "center",
-          gap: 8,
-        }}
-      >
-        <span style={{ fontSize: 22, fontWeight: "bold", color: "#102a36" }}>
-          way<span style={{ color: "#15803d" }}>able</span>
-        </span>
-        <span style={{ fontSize: 12, color: "#52666d", background: "#eceff0", padding: "2px 8px", borderRadius: 999 }}>
-          Beta · Solo Canarias
-        </span>
-        <div style={{ marginLeft: "auto", fontSize: 14 }}>
+    <AppScreen
+      className="explore-screen"
+      header={
+        <header className="app-brand-header app-brand-header--with-account">
+          <Brand />
           {authentication.user !== null ? (
-            <span style={{ color: "#102a36" }}>
-              Hola, <b>{authentication.user.displayName}</b>{" "}
-              <Link href="/necesidades" style={{ color: "#087f62", fontWeight: "bold", marginLeft: 8 }}>
-                Mis necesidades
-              </Link>
-              <button
-                onClick={(): void => {
-                  void authentication.logout().catch((): void => undefined);
-                }}
-                style={{ color: "#087f62", fontWeight: "bold", marginLeft: 8 }}
-              >
-                Salir
-              </button>
-              <button
-                onClick={(): void => {
-                  void authentication.logoutAll().catch((): void => undefined);
-                }}
-                style={{ color: "#52666d", marginLeft: 8 }}
-              >
-                Salir de todos los dispositivos
-              </button>
-            </span>
+            <Button
+              variant="ghost"
+              size="small"
+              leadingIcon={<FiLogOut />}
+              onClick={(): void => {
+                void authentication.logout().catch((): void => undefined);
+              }}
+            >
+              Salir
+            </Button>
           ) : (
-            <Link href="/login" style={{ color: "#087f62", fontWeight: "bold" }}>
+            <ButtonLink href="/login" variant="ghost" size="small" leadingIcon={<FiLogIn />}>
               Entrar
-            </Link>
+            </ButtonLink>
           )}
-        </div>
-      </div>
-      <div
-        style={{
-          position: "absolute",
-          bottom: 16,
-          left: 12,
-          right: 12,
-          zIndex: 1000,
-          background: "white",
-          padding: "14px 18px",
-          borderRadius: 16,
-          boxShadow: "0 2px 10px rgba(0,0,0,0.15)",
-          color: "#102a36",
-        }}
-      >
-        {isPlanning ? (
-          <p style={{ margin: 0 }}>Calculando ruta...</p>
-        ) : routePath === null ? (
-          <p style={{ margin: 0 }}>
-            Toca el mapa para elegir el <b>{origin === null || destination !== null ? "origen" : "destino"}</b>
+        </header>
+      }
+      contentClassName="explore"
+    >
+      <div className="explore__panel">
+        <PageIntro
+          eyebrow={authentication.user === null ? "Islas Canarias · Beta" : `Hola, ${authentication.user.displayName}`}
+          title="¿A dónde vamos hoy?"
+          description="Un camino que se adapte a ti."
+        />
+
+        <div className="map-card map-card--explore">
+          <LazyNavigationMap
+            origin={origin}
+            destination={destination}
+            routeCoordinates={routePath?.toTuples() ?? []}
+            onMapClick={(coordinate: GeoCoordinate): void => {
+              void handleMapClick(coordinate);
+            }}
+          />
+          <p className="map-card__caption" role="status">
+            {isPlanning
+              ? "Calculando ruta..."
+              : `Toca el mapa para elegir el ${isChoosingOrigin ? "origen" : "destino"}`}
           </p>
+        </div>
+
+        {routeError && <Notice tone="danger" role="alert">{routeError}</Notice>}
+
+        {routePath !== null && (
+          <Notice
+            tone={routePath.accessibility.warningCodes.length > 0 ? "warning" : "brand"}
+            title={`${formatDistance(routePath.distanceMeters)} · ${formatDuration(routePath.estimatedDurationSeconds)}`}
+            role="status"
+          >
+            <p>
+              Ruta para {getAccessibilityProfileOption(routePath.accessibility.profile).label.toLowerCase()}. Datos de accesibilidad conocidos: {Math.round(routePath.accessibility.dataCoverage * 100)} %
+            </p>
+            {routePath.accessibility.warningCodes.length > 0 && (
+              <ul>
+                {routePath.accessibility.warningCodes.map((warning: AccessibilityWarningCode) => (
+                  <li key={warning}>{routeWarningLabels[warning]}</li>
+                ))}
+              </ul>
+            )}
+          </Notice>
+        )}
+
+        {authentication.user !== null ? (
+          <LinkCard
+            href="/necesidades"
+            tone={accountProfile === null ? "warning" : "surface"}
+            icon={accessibilityProfileIcons[accessibilityProfile]}
+            title={
+              accountProfile === null
+                ? "Elige tus necesidades"
+                : `Tu perfil: ${getAccessibilityProfileOption(accountProfile).label.toLocaleLowerCase("es")}`
+            }
+            description={accountProfile === null ? "Así las rutas se adaptan a ti" : "Cambiar necesidades de accesibilidad"}
+          />
         ) : (
-          <div>
-            <p style={{ margin: 0, fontSize: 20, fontWeight: "bold" }}>
-              {formatDistance(routePath.distanceMeters)}
-            </p>
-            <p style={{ margin: 0, fontSize: 14, color: "#52666d" }}>
-              Unos {formatDuration(routePath.estimatedDurationSeconds)}. Datos de accesibilidad: {Math.round(routePath.accessibility.dataCoverage * 100)} %
-            </p>
-            {routePath.accessibility.warningCodes.map((code) => (
-              <p key={code} style={{ margin: 0, fontSize: 13, color: "#9a5b00" }}>⚠ {routeWarningLabels[code]}</p>
-            ))}
-          </div>
+          <label className="ui-field">
+            <span className="ui-field__label">Ruta para</span>
+            <select
+              className="ui-field__input"
+              value={chosenProfile}
+              onChange={(event): void => setChosenProfile(event.target.value as AccessibilityProfileType)}
+            >
+              {accessibilityProfileOptions.map((option: AccessibilityProfileOption) => (
+                <option key={option.value} value={option.value}>{option.label}</option>
+              ))}
+            </select>
+          </label>
         )}
       </div>
-    </div>
+    </AppScreen>
   );
 }
