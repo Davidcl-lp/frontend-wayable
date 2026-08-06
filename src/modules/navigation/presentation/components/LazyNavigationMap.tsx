@@ -8,5 +8,13 @@ export const LazyNavigationMap = dynamic<NavigationMapProps>(
     import("./NavigationMap").then(
       (module): typeof module.NavigationMap => module.NavigationMap,
     ),
-  { ssr: false },
+  {
+    ssr: false,
+    loading: (): React.JSX.Element => (
+      <div className="map-loading" role="status">
+        <span className="ui-spinner" aria-hidden="true" />
+        Preparando el mapa…
+      </div>
+    ),
+  },
 );

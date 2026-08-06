@@ -1,4 +1,5 @@
 import { GeoCoordinate } from "@/modules/navigation/domain/models/GeoCoordinate";
+import { RouteAccessibilitySummary } from "@/modules/navigation/domain/models/RoutePath";
 
 export const baseLatitude = 28.1;
 export const baseLongitude = -15.43;
@@ -11,3 +12,9 @@ export function pointAt(metersNorth: number, metersEast: number = 0): GeoCoordin
     baseLongitude + metersEast * degreesPerMeterOfLongitude,
   );
 }
+
+export const defaultAccessibility: RouteAccessibilitySummary = {
+  profile: "wheelchair",
+  dataCoverage: 0.8,
+  warningCodes: [],
+};

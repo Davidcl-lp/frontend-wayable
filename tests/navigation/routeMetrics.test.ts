@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   formatDistance,
+  formatDuration,
   formatWalkingDuration,
 } from "@/modules/navigation/presentation/utils/formatRouteMetrics";
 
@@ -19,5 +20,14 @@ describe("formatRouteMetrics", (): void => {
 
   it("never estimates less than one minute", (): void => {
     expect(formatWalkingDuration(10)).toBe("1 min");
+  });
+
+  it.each([
+    [0, "1 min"],
+    [600, "10 min"],
+    [3_600, "1 h"],
+    [3_900, "1 h 5 min"],
+  ])("formats a duration of %s s as %s", (seconds: number, text: string): void => {
+    expect(formatDuration(seconds)).toBe(text);
   });
 });

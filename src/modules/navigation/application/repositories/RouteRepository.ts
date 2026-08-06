@@ -1,9 +1,11 @@
+import { AccessibilityProfileType } from "../../domain/models/AccessibilityProfile";
 import { GeoCoordinate } from "../../domain/models/GeoCoordinate";
 import { RoutePath } from "../../domain/models/RoutePath";
 
 export interface FindRouteRequest {
   readonly origin: GeoCoordinate;
   readonly destination: GeoCoordinate;
+  readonly accessibilityProfile: AccessibilityProfileType;
   readonly signal?: AbortSignal;
 }
 
