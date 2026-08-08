@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { FiLogIn, FiLogOut } from "react-icons/fi";
+import { FiLogIn, FiUser } from "react-icons/fi";
 import { useAuthentication } from "@/modules/authentication/presentation/hooks/useAuthentication";
 import { AppScreen } from "@/shared/components/AppScreen";
 import { Brand } from "@/shared/components/Brand";
-import { Button, ButtonLink } from "@/shared/components/Button";
+import { ButtonLink } from "@/shared/components/Button";
 import { LinkCard } from "@/shared/components/LinkCard";
 import { Notice } from "@/shared/components/Notice";
 import { PageIntro } from "@/shared/components/PageIntro";
@@ -75,16 +75,9 @@ export function ExploreScreen(): React.JSX.Element {
         <header className="app-brand-header app-brand-header--with-account">
           <Brand />
           {authentication.user !== null ? (
-            <Button
-              variant="ghost"
-              size="small"
-              leadingIcon={<FiLogOut />}
-              onClick={(): void => {
-                void authentication.logout().catch((): void => undefined);
-              }}
-            >
-              Salir
-            </Button>
+            <ButtonLink href="/perfil" variant="ghost" size="small" leadingIcon={<FiUser />}>
+              Perfil
+            </ButtonLink>
           ) : (
             <ButtonLink href="/login" variant="ghost" size="small" leadingIcon={<FiLogIn />}>
               Entrar

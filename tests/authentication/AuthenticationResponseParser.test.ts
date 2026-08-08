@@ -7,6 +7,7 @@ function userBody(overrides: Record<string, unknown> = {}): Record<string, unkno
     email: "persona.prueba@example.test",
     displayName: "Persona de Prueba",
     accessibilityProfile: "wheelchair",
+    createdAt: "2026-04-20T09:00:00.000Z",
     ...overrides,
   };
 }
@@ -29,6 +30,8 @@ describe("AuthenticationResponseParser", (): void => {
     expect(session.accessTokenExpiresAt.toISOString()).toBe("2026-08-04T10:15:00.000Z");
     expect(session.user.displayName).toBe("Persona de Prueba");
     expect(session.user.accessibilityProfile).toBe("wheelchair");
+    expect(session.user.createdAt.toISOString()).toBe("2026-04-20T09:00:00.000Z");
+    expect(session.user.initials).toBe("PD");
   });
 
   it("accepts an account without an accessibility profile", (): void => {

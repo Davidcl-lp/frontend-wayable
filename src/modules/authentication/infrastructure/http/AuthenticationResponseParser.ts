@@ -56,6 +56,7 @@ export class AuthenticationResponseParser {
       accessibilityProfile: this.requireAccessibilityProfile(
         userData.accessibilityProfile,
       ),
+      createdAt: this.requireDate(userData.createdAt, "user.createdAt"),
     });
   }
 
