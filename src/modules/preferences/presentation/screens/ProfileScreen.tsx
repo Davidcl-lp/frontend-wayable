@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { FiLogIn, FiLogOut, FiShield, FiUser } from "react-icons/fi";
+import { FiDownload, FiLogIn, FiLogOut, FiShield, FiSmartphone, FiUser } from "react-icons/fi";
 import { useAuthentication } from "@/modules/authentication/presentation/hooks/useAuthentication";
 import { getAccessibilityProfileOption } from "@/modules/navigation/domain/models/AccessibilityProfile";
 import { getAccessibilityNeedsIcon } from "@/modules/navigation/presentation/accessibilityProfileIcons";
@@ -14,12 +14,14 @@ import { LinkCard } from "@/shared/components/LinkCard";
 import { ListItem } from "@/shared/components/ListItem";
 import { Notice } from "@/shared/components/Notice";
 import { PageIntro } from "@/shared/components/PageIntro";
+import { useInstallPrompt } from "@/shared/hooks/useInstallPrompt";
 
 const memberSinceFormatter = new Intl.DateTimeFormat("es-ES", { dateStyle: "long" });
 
 export function ProfileScreen(): React.JSX.Element {
   const authentication = useAuthentication();
   const router = useRouter();
+  const installPrompt = useInstallPrompt();
   const user = authentication.user;
   const accessibilityProfile = user?.accessibilityProfile ?? null;
 
@@ -47,6 +49,32 @@ export function ProfileScreen(): React.JSX.Element {
           }
         />
       )}
+
+      <Card className="settings-card">
+        <ListItem
+          leading={<IconTile icon={<FiSmartphone />} />}
+          title="Instalar Wayable"
+          description={
+            installPrompt.availability === "installed"
+              ? "Ya está instalada en este dispositivo."
+              : installPrompt.availability === "prompt"
+                ? "Accede desde la pantalla de inicio."
+                : "Usa «Añadir a pantalla de inicio» en el menú del navegador."
+          }
+        />
+        {installPrompt.availability === "prompt" && (
+          <Button
+            variant="tonal"
+            fullWidth
+            leadingIcon={<FiDownload />}
+            onClick={(): void => {
+              void installPrompt.install();
+            }}
+          >
+            Instalar
+          </Button>
+        )}
+      </Card>
 
       <h2 className="section-title">Cuenta</h2>
       {authentication.status === "restoring" && (
