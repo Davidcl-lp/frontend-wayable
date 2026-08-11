@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { ServiceWorkerRegistration } from "@/modules/pwa/presentation/components/ServiceWorkerRegistration";
 import { AppProviders } from "./AppProviders";
 import "./globals.css";
 
@@ -10,6 +11,14 @@ export const metadata: Metadata = {
   description:
     "Planifica rutas urbanas adaptadas a tus necesidades de accesibilidad.",
   applicationName: "Wayable",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "Wayable",
+  },
+  formatDetection: {
+    telephone: false,
+  },
 };
 
 export const viewport: Viewport = {
@@ -28,6 +37,7 @@ export default function RootLayout({
     <html lang="es">
       <body>
         <AppProviders>{children}</AppProviders>
+        <ServiceWorkerRegistration />
       </body>
     </html>
   );
