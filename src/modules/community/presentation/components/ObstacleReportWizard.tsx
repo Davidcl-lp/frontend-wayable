@@ -155,6 +155,7 @@ export function ObstacleReportWizard(props: ObstacleReportWizardProps): React.JS
     }
     try {
       const obstacle = await props.createObstacle(request, image);
+      clearReportDraft();
       props.onPublished(obstacle);
     } catch {
     }
