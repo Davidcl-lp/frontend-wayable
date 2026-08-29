@@ -74,6 +74,9 @@ export function ExploreScreen(): React.JSX.Element {
       header={
         <header className="app-brand-header app-brand-header--with-account">
           <Brand />
+          <ButtonLink href="/comunidad" variant="ghost" size="small">
+            Comunidad
+          </ButtonLink>
           {authentication.user !== null ? (
             <ButtonLink href="/perfil" variant="ghost" size="small" leadingIcon={<FiUser />}>
               Perfil
