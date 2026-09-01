@@ -2,6 +2,7 @@
 
 import { ReactNode } from "react";
 import { AuthenticationProvider } from "@/modules/authentication/presentation/context/AuthenticationProvider";
+import { CommunityProvider } from "@/modules/community/presentation/context/CommunityProvider";
 
 export interface AppProvidersProps {
   readonly children: ReactNode;
@@ -10,7 +11,7 @@ export interface AppProvidersProps {
 export function AppProviders({ children }: AppProvidersProps): React.JSX.Element {
   return (
     <AuthenticationProvider>
-      {children}
+      <CommunityProvider>{children}</CommunityProvider>
     </AuthenticationProvider>
   );
 }
