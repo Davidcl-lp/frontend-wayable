@@ -197,7 +197,7 @@ function createObstacleIcon(
   status: PhysicalObstacle["status"],
   isSelected: boolean,
 ): L.DivIcon {
-  const cacheKey = `${type}:${status}`;
+  const cacheKey = `${type}:${status}:${isSelected}`;
   const cachedIcon = obstacleIconCache.get(cacheKey);
 
   if (cachedIcon !== undefined) {
