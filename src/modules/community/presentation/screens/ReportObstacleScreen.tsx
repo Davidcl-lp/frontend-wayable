@@ -33,6 +33,7 @@ export function ReportObstacleScreen(): React.JSX.Element {
   if (authentication.status === "unauthenticated") {
     return (
       <AppScreen
+        showTabs
         header={<AppHeader title="Reportar obstáculo" backHref="/comunidad" leadingKind="close" />}
         contentClassName="screen-stack screen-stack--spacious"
       >

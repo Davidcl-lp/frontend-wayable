@@ -32,6 +32,7 @@ export function ObstacleDetailScreen({ obstacleId }: ObstacleDetailScreenProps):
 
   return (
     <AppScreen
+      showTabs
       header={<AppHeader title="Obstáculo" backHref="/comunidad" />}
       contentClassName="screen-stack"
     >

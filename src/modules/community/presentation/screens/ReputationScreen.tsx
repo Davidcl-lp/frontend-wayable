@@ -23,6 +23,7 @@ export function ReputationScreen(): React.JSX.Element {
 
   return (
     <AppScreen
+      showTabs
       header={<AppHeader title="Reputación" backHref="/perfil" />}
       contentClassName="screen-stack"
     >

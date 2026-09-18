@@ -95,7 +95,7 @@ export function CommunityMapScreen(): React.JSX.Element {
     : nearbyObstacles.slice(0, collapsedListLength);
 
   return (
-    <AppScreen layout="bleed" contentClassName="community-map">
+    <AppScreen showTabs layout="bleed" contentClassName="community-map">
       <h1 className="sr-only">Comunidad: mapa de obstáculos</h1>
       <LazyNavigationMap
         label="Mapa de obstáculos de la comunidad"
