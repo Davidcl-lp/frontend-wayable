@@ -6,7 +6,6 @@ import {
   MapContainer,
   Marker,
   Polyline,
-  TileLayer,
   useMap,
   useMapEvents,
   ZoomControl,
@@ -15,6 +14,7 @@ import "leaflet/dist/leaflet.css";
 import { renderToStaticMarkup } from "react-dom/server";
 import { obstacleTypeIcons } from "@/modules/community/presentation/obstaclePresentation";
 import { GeographicBounds, PhysicalObstacle, PhysicalObstacleType } from "@/modules/community/domain/models/CommunityModels";
+import { VectorBaseLayer } from "@/shared/map/VectorBaseLayer";
 import { joinClassNames } from "@/shared/utils/joinClassNames";
 import { CoordinateTuple, GeoCoordinate } from "../../domain/models/GeoCoordinate";
 
@@ -67,10 +67,7 @@ export function NavigationMap({
       className={joinClassNames("navigation-map", className)}
       aria-label={label}
     >
-      <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-        url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-      />
+      <VectorBaseLayer />
       {showZoomControl && <ZoomControl position="bottomright" />}
       {onBoundsChange && <MapBoundsListener onBoundsChange={onBoundsChange} />}
       {onMapClick && <MapClickHandler onMapClick={onMapClick} />}
