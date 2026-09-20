@@ -27,6 +27,7 @@ export function ProfileScreen(): React.JSX.Element {
 
   return (
     <AppScreen
+      showTabs
       header={
         <header className="app-brand-header">
           <Brand />

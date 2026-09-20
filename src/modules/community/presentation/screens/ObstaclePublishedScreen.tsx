@@ -13,7 +13,7 @@ const nextSteps: readonly string[] = [
 
 export function ObstaclePublishedScreen(): React.JSX.Element {
   return (
-    <AppScreen contentClassName="screen-stack screen-stack--spacious">
+    <AppScreen showTabs contentClassName="screen-stack screen-stack--spacious">
       <span className="screen-hero-icon screen-hero-icon--success" aria-hidden="true">
         <FiCheck />
       </span>

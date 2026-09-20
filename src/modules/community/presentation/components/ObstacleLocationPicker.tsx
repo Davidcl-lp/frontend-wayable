@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect } from "react";
-import { MapContainer, TileLayer, useMap, useMapEvents, ZoomControl } from "react-leaflet";
+import { MapContainer, useMap, useMapEvents, ZoomControl } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import { GeoCoordinate } from "@/modules/navigation/domain/models/GeoCoordinate";
 import { MapAccessibility } from "@/shared/map/MapAccessibility";
+import { VectorBaseLayer } from "@/shared/map/VectorBaseLayer";
 
 export interface ObstacleLocationPickerProps {
   readonly coordinate: GeoCoordinate;
@@ -24,11 +25,7 @@ export function ObstacleLocationPicker({ coordinate, onCoordinateChange }: Obsta
           label="Mapa para señalar el obstáculo"
           instructions="El punto señalado es el centro del mapa. También puedes buscar la dirección."
         />
-        
-        <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-          url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-        />
+        <VectorBaseLayer />
         <ZoomControl position="topright" zoomInTitle="Acercar" zoomOutTitle="Alejar" />
         <MapCoordinateController coordinate={coordinate} onCoordinateChange={onCoordinateChange} />
       </MapContainer>
