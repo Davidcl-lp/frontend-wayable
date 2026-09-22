@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { FiLogIn, FiUser } from "react-icons/fi";
+import { FiFlag, FiLogIn, FiMapPin, FiUser } from "react-icons/fi";
 import { useAuthentication } from "@/modules/authentication/presentation/hooks/useAuthentication";
 import { AppScreen } from "@/shared/components/AppScreen";
 import { Brand } from "@/shared/components/Brand";
@@ -17,9 +17,11 @@ import {
   getAccessibilityProfileOption,
 } from "../../domain/models/AccessibilityProfile";
 import { GeoCoordinate } from "../../domain/models/GeoCoordinate";
+import { MapLocation } from "../../domain/models/MapLocation";
 import { AccessibilityWarningCode, RoutePath } from "../../domain/models/RoutePath";
 import { accessibilityProfileIcons } from "../accessibilityProfileIcons";
 import { LazyNavigationMap } from "../components/LazyNavigationMap";
+import { LocationSearchField } from "../components/LocationSearchField";
 import { routeWarningLabels } from "../routeWarningLabels";
 import { formatDistance, formatDuration } from "../utils/formatRouteMetrics";
 
@@ -29,6 +31,11 @@ export function ExploreScreen(): React.JSX.Element {
   const authentication = useAuthentication();
   const [origin, setOrigin] = useState<GeoCoordinate | null>(null);
   const [destination, setDestination] = useState<GeoCoordinate | null>(null);
+  const [originQuery, setOriginQuery] = useState("");
+  const [destinationQuery, setDestinationQuery] = useState("");
+  const [originLocation, setOriginLocation] = useState<MapLocation | null>(null);
+  const [destinationLocation, setDestinationLocation] = useState<MapLocation | null>(null);
+  const [activeField, setActiveField] = useState<"origin" | "destination" | null>(null);
   const [routePath, setRoutePath] = useState<RoutePath | null>(null);
   const [isPlanning, setIsPlanning] = useState(false);
   const [routeError, setRouteError] = useState<string | null>(null);
@@ -48,11 +55,31 @@ export function ExploreScreen(): React.JSX.Element {
     }
 
     setDestination(coordinate);
+    await planRoute(origin, coordinate);
+  }
+
+  async function chooseOrigin(location: MapLocation): Promise<void> {
+    setOriginLocation(location);
+    setOriginQuery(location.label);
+    setOrigin(location.coordinate);
+    setRoutePath(null);
+    if (destination !== null) await planRoute(location.coordinate, destination);
+  }
+
+  async function chooseDestination(location: MapLocation): Promise<void> {
+    setDestinationLocation(location);
+    setDestinationQuery(location.label);
+    setDestination(location.coordinate);
+    if (origin !== null) await planRoute(origin, location.coordinate);
+  }
+
+  async function planRoute(from: GeoCoordinate, to: GeoCoordinate): Promise<void> {
+    setRouteError(null);
     setIsPlanning(true);
     try {
       const plannedRoute = await dependencies.planRouteService.execute({
-        origin,
-        destination: coordinate,
+        origin: from,
+        destination: to,
         accessibilityProfile,
       });
       if (plannedRoute.isEmpty) {
@@ -93,6 +120,37 @@ export function ExploreScreen(): React.JSX.Element {
           eyebrow={authentication.user === null ? "Islas Canarias · Beta" : `Hola, ${authentication.user.displayName}`}
           title="¿A dónde vamos hoy?"
           description="Un camino que se adapte a ti."
+        />
+
+        <LocationSearchField
+          fieldId="explore-origin"
+          label="Origen"
+          placeholder="Calle, lugar o dirección"
+          query={originQuery}
+          location={originLocation}
+          isActive={activeField === "origin"}
+          marker={<FiMapPin />}
+          searchPlacesService={dependencies.searchPlacesService}
+          onActivate={(): void => setActiveField("origin")}
+          onQueryChange={setOriginQuery}
+          onLocationSelect={(location: MapLocation): void => {
+            void chooseOrigin(location);
+          }}
+        />
+        <LocationSearchField
+          fieldId="explore-destination"
+          label="Destino"
+          placeholder="¿A dónde quieres ir?"
+          query={destinationQuery}
+          location={destinationLocation}
+          isActive={activeField === "destination"}
+          marker={<FiFlag />}
+          searchPlacesService={dependencies.searchPlacesService}
+          onActivate={(): void => setActiveField("destination")}
+          onQueryChange={setDestinationQuery}
+          onLocationSelect={(location: MapLocation): void => {
+            void chooseDestination(location);
+          }}
         />
 
         <div className="map-card map-card--explore">
