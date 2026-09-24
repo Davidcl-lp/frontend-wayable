@@ -36,6 +36,7 @@ export function ExploreScreen(): React.JSX.Element {
   const [originLocation, setOriginLocation] = useState<MapLocation | null>(null);
   const [destinationLocation, setDestinationLocation] = useState<MapLocation | null>(null);
   const [activeField, setActiveField] = useState<"origin" | "destination" | null>(null);
+  const [isLocating, setIsLocating] = useState(false);
   const [routePath, setRoutePath] = useState<RoutePath | null>(null);
   const [isPlanning, setIsPlanning] = useState(false);
   const [routeError, setRouteError] = useState<string | null>(null);
@@ -64,6 +65,19 @@ export function ExploreScreen(): React.JSX.Element {
     setOrigin(location.coordinate);
     setRoutePath(null);
     if (destination !== null) await planRoute(location.coordinate, destination);
+  }
+
+  async function useCurrentLocation(): Promise<void> {
+    setIsLocating(true);
+    setRouteError(null);
+    try {
+      const location = await dependencies.getCurrentLocationService.execute();
+      await chooseOrigin(location);
+    } catch {
+      setRouteError("No pudimos obtener tu ubicación");
+    } finally {
+      setIsLocating(false);
+    }
   }
 
   async function chooseDestination(location: MapLocation): Promise<void> {
@@ -131,6 +145,9 @@ export function ExploreScreen(): React.JSX.Element {
           isActive={activeField === "origin"}
           marker={<FiMapPin />}
           searchPlacesService={dependencies.searchPlacesService}
+          allowCurrentLocation
+          isLocating={isLocating}
+          onUseCurrentLocation={useCurrentLocation}
           onActivate={(): void => setActiveField("origin")}
           onQueryChange={setOriginQuery}
           onLocationSelect={(location: MapLocation): void => {
