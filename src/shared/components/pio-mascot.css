@@ -1,0 +1,191 @@
+
+.pio {
+  display: block;
+  overflow: visible;
+}
+
+.pio * {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.pio--speaking .pio__beak-closed {
+  opacity: calc(1 - var(--assistant-level, 0) * 4);
+}
+
+.pio--speaking .pio__beak-open {
+  opacity: calc(var(--assistant-level, 0) * 4);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pio__figure {
+    transform-box: view-box;
+    transform-origin: 100px 180px;
+  }
+
+  .pio--happy .pio__figure,
+  .pio--listening .pio__figure {
+    animation: pio-bob 3.2s ease-in-out infinite;
+  }
+
+  .pio__eyes {
+    animation: pio-blink 4.6s infinite;
+  }
+
+  .pio--listening .pio__waves path,
+  .pio--speaking .pio__waves path {
+    animation: pio-wave 1.2s ease-in-out infinite;
+  }
+
+  .pio__waves path:nth-child(2) {
+    animation-delay: 0.2s;
+  }
+
+  .pio__waves path:nth-child(3) {
+    animation-delay: 0.4s;
+  }
+
+  .pio__dots circle {
+    animation: pio-dot 1.2s ease-in-out infinite;
+  }
+
+  .pio__dots circle:nth-child(2) {
+    animation-delay: 0.2s;
+  }
+
+  .pio__dots circle:nth-child(3) {
+    animation-delay: 0.4s;
+  }
+
+  .pio--arrived .pio__figure {
+    animation: pio-hop 0.9s ease-in-out 3;
+  }
+
+  .pio__wing-up {
+    transform-origin: 70% 90%;
+    animation: pio-wave-wing 0.5s ease-in-out infinite alternate;
+  }
+
+  .pio__confetti > * {
+    animation: pio-pop 1.6s ease-out infinite;
+  }
+
+  .pio__confetti > *:nth-child(2n) {
+    animation-delay: 0.3s;
+  }
+
+  .pio--lost .pio__figure {
+    animation: pio-tilt 2.4s ease-in-out infinite;
+  }
+
+  .pio__zzz text {
+    animation: pio-float 2.6s ease-in-out infinite;
+  }
+
+  .pio__zzz text:nth-child(2) {
+    animation-delay: 0.6s;
+  }
+
+  .pio--sleeping .pio__figure {
+    animation: pio-breathe 3.6s ease-in-out infinite;
+  }
+}
+
+@keyframes pio-bob {
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes pio-blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes pio-wave {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes pio-dot {
+  0%,
+  100% {
+    opacity: 0.3;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes pio-hop {
+  40% {
+    transform: translateY(-14px);
+  }
+  70% {
+    transform: translateY(0) scaleY(0.96);
+  }
+}
+
+@keyframes pio-wave-wing {
+  to {
+    transform: rotate(-18deg);
+  }
+}
+
+@keyframes pio-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.6);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes pio-tilt {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-5deg);
+  }
+}
+
+@keyframes pio-float {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes pio-breathe {
+  50% {
+    transform: scale(1.025);
+  }
+}

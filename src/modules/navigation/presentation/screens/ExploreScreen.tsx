@@ -1,8 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import { FiFlag, FiLogIn, FiMapPin, FiUser } from "react-icons/fi";
 import { useAuthentication } from "@/modules/authentication/presentation/hooks/useAuthentication";
+import { usePreferences } from "@/modules/preferences/presentation/hooks/usePreferences";
 import { AppScreen } from "@/shared/components/AppScreen";
 import { Brand } from "@/shared/components/Brand";
 import { ButtonLink } from "@/shared/components/Button";
@@ -28,7 +30,9 @@ import { formatDistance, formatDuration } from "../utils/formatRouteMetrics";
 const dependencies = createNavigationDependencies();
 
 export function ExploreScreen(): React.JSX.Element {
+  const router = useRouter();
   const authentication = useAuthentication();
+  const { isLoaded, hasSeenWelcomeThisVisit } = usePreferences();
   const [origin, setOrigin] = useState<GeoCoordinate | null>(null);
   const [destination, setDestination] = useState<GeoCoordinate | null>(null);
   const [originQuery, setOriginQuery] = useState("");
@@ -44,6 +48,12 @@ export function ExploreScreen(): React.JSX.Element {
   const accountProfile = authentication.user?.accessibilityProfile ?? null;
   const accessibilityProfile = accountProfile ?? chosenProfile;
   const isChoosingOrigin = origin === null || destination !== null;
+
+  useEffect((): void => {
+    if (isLoaded && authentication.status === "unauthenticated" && !hasSeenWelcomeThisVisit) {
+      router.replace("/bienvenida");
+    }
+  }, [authentication.status, hasSeenWelcomeThisVisit, isLoaded, router]);
 
   async function handleMapClick(coordinate: GeoCoordinate): Promise<void> {
     if (isPlanning) return;

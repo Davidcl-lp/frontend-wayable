@@ -56,3 +56,19 @@ export function getAccessibilityProfileOption(
 
   return option;
 }
+
+export function normalizeAccessibilityProfiles(
+  profiles: readonly unknown[],
+): AccessibilityProfileType[] {
+  return accessibilityProfileTypes.filter(
+    (profile: AccessibilityProfileType): boolean => profiles.includes(profile),
+  );
+}
+
+export function describeAccessibilityProfiles(
+  profiles: readonly AccessibilityProfileType[],
+): string {
+  return profiles
+    .map((profile: AccessibilityProfileType): string => getAccessibilityProfileOption(profile).label)
+    .join(" + ");
+}
