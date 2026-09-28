@@ -8,6 +8,19 @@ import {
   AccessibilityWarningCode,
   RoutePath,
 } from "../../domain/models/RoutePath";
+import { ManeuverType, RouteManeuver, TurnDirection } from "../../domain/models/RouteManeuver";
+
+const maneuverTypes: readonly ManeuverType[] = ["depart", "continue", "turn", "cross", "steps", "arrive"];
+const turnDirections: readonly TurnDirection[] = [
+  "straight",
+  "slight_left",
+  "left",
+  "sharp_left",
+  "slight_right",
+  "right",
+  "sharp_right",
+  "u_turn",
+];
 
 interface RouteResponseBody {
   readonly coordinates: unknown[];
@@ -17,6 +30,7 @@ interface RouteResponseBody {
     readonly profile: AccessibilityProfileType;
     readonly dataCoverage: number;
     readonly warningCodes: AccessibilityWarningCode[];
+    readonly communityObstacleIds: string[];
   };
 }
 
@@ -30,7 +44,60 @@ export class RouteResponseParser {
       distanceMeters: response.distanceMeters,
       estimatedDurationSeconds: response.estimatedDurationSeconds,
       accessibility: response.accessibility,
+      maneuvers: this.parseManeuvers(responseBody),
+      segmentCoverage: this.parseSegmentCoverage(responseBody),
     });
+  }
+
+  private parseManeuvers(responseBody: unknown): RouteManeuver[] {
+    if (!this.isRecord(responseBody) || !Array.isArray(responseBody.maneuvers)) return [];
+    try {
+      return responseBody.maneuvers.map((value: unknown): RouteManeuver => this.parseManeuver(value));
+    } catch {
+      return [];
+    }
+  }
+
+  private parseSegmentCoverage(responseBody: unknown): number[] {
+    if (!this.isRecord(responseBody) || !Array.isArray(responseBody.segmentCoverage)) return [];
+    const values = responseBody.segmentCoverage;
+    return values.every((value: unknown): value is number => typeof value === "number" && value >= 0 && value <= 1)
+      ? values
+      : [];
+  }
+
+  private parseManeuver(value: unknown): RouteManeuver {
+    if (
+      !this.isRecord(value) ||
+      !maneuverTypes.includes(value.type as ManeuverType) ||
+      !turnDirections.includes(value.direction as TurnDirection) ||
+      typeof value.bearingDegrees !== "number" ||
+      typeof value.distanceFromStartMeters !== "number" ||
+      typeof value.distanceToNextMeters !== "number" ||
+      typeof value.pathType !== "string"
+    ) {
+      throw new TypeError("Invalid maneuver.");
+    }
+    const crossing = this.isRecord(value.crossing) ? value.crossing : null;
+    return {
+      type: value.type as ManeuverType,
+      direction: value.direction as TurnDirection,
+      coordinate: this.parseCoordinate(value.coordinate),
+      bearingDegrees: value.bearingDegrees,
+      distanceFromStartMeters: value.distanceFromStartMeters,
+      distanceToNextMeters: value.distanceToNextMeters,
+      pathType: value.pathType,
+      streetName: typeof value.streetName === "string" ? value.streetName : null,
+      crossing:
+        crossing === null
+          ? null
+          : {
+              hasSignals: typeof crossing.hasSignals === "boolean" ? crossing.hasSignals : null,
+              hasSoundSignal: typeof crossing.hasSoundSignal === "boolean" ? crossing.hasSoundSignal : null,
+              hasTactilePaving: typeof crossing.hasTactilePaving === "boolean" ? crossing.hasTactilePaving : null,
+            },
+      stepCount: typeof value.stepCount === "number" ? value.stepCount : null,
+    };
   }
 
   private requireRouteResponse(value: unknown): RouteResponseBody {
@@ -54,6 +121,10 @@ export class RouteResponseParser {
       !Array.isArray(accessibility.warningCodes) ||
       !accessibility.warningCodes.every(
         (warning: unknown): warning is AccessibilityWarningCode => this.isWarning(warning),
+      ) ||
+      !Array.isArray(accessibility.communityObstacleIds) ||
+      !accessibility.communityObstacleIds.every(
+        (obstacleId: unknown): obstacleId is string => typeof obstacleId === "string",
       )
     ) {
       throw new TypeError("The route API returned invalid accessibility data.");
@@ -66,6 +137,7 @@ export class RouteResponseParser {
         profile: accessibility.profile,
         dataCoverage: accessibility.dataCoverage,
         warningCodes: accessibility.warningCodes,
+        communityObstacleIds: accessibility.communityObstacleIds,
       },
     };
   }
@@ -83,10 +155,10 @@ export class RouteResponseParser {
   }
 
   private isProfile(value: unknown): value is AccessibilityProfileType {
-    return accessibilityProfileTypes.some((profile: AccessibilityProfileType): boolean => profile === value);
+    return accessibilityProfileTypes.some((profile): boolean => profile === value);
   }
 
   private isWarning(value: unknown): value is AccessibilityWarningCode {
-    return accessibilityWarningCodes.some((warning: AccessibilityWarningCode): boolean => warning === value);
+    return accessibilityWarningCodes.some((warning): boolean => warning === value);
   }
 }

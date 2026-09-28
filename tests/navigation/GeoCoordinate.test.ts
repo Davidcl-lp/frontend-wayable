@@ -49,4 +49,20 @@ describe("GeoCoordinate", (): void => {
     const second = pointAt(-300, 75);
     expect(first.distanceTo(second)).toBeCloseTo(second.distanceTo(first), 6);
   });
+
+  it.each([
+    ["north", 100, 0, 0],
+    ["east", 0, 100, 90],
+    ["south", -100, 0, 180],
+    ["west", 0, -100, 270],
+  ])("gives the bearing towards the %s", (_name: string, north: number, east: number, expected: number): void => {
+    expect(pointAt(0).bearingTo(pointAt(north, east))).toBeCloseTo(expected, 0);
+  });
+
+  it("always returns bearings in [0, 360)", (): void => {
+    const bearing = pointAt(0).bearingTo(pointAt(-50, -50));
+    expect(bearing).toBeGreaterThanOrEqual(0);
+    expect(bearing).toBeLessThan(360);
+    expect(bearing).toBeCloseTo(225, 0);
+  });
 });
