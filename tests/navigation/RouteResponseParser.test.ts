@@ -8,7 +8,7 @@ describe("RouteResponseParser", (): void => {
     const route = parser.parse(body({ coordinates: [[28.1, -15.43], [28.101, -15.431]] }));
     expect(route.distanceMeters).toBe(140);
     expect(route.estimatedDurationSeconds).toBe(140);
-    expect(route.accessibility).toEqual({ profile: "wheelchair", dataCoverage: 0.25, warningCodes: ["stairs"] });
+    expect(route.accessibility).toEqual({ profile: "wheelchair", dataCoverage: 0.25, warningCodes: ["stairs"], communityObstacleIds: [] });
     expect(route.toTuples()).toEqual([[28.1, -15.43], [28.101, -15.431]]);
   });
 
@@ -35,7 +35,7 @@ function body(overrides: Record<string, unknown> = {}): Record<string, unknown> 
     coordinates: [],
     distanceMeters: 140,
     estimatedDurationSeconds: 140,
-    accessibility: { profile: "wheelchair", dataCoverage: 0.25, warningCodes: ["stairs"] },
+    accessibility: { profile: "wheelchair", dataCoverage: 0.25, warningCodes: ["stairs"], communityObstacleIds: [] },
     ...overrides,
   };
 }
