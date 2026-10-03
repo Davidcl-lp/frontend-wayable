@@ -16,7 +16,7 @@ export function pointAt(metersNorth: number, metersEast: number = 0): GeoCoordin
 }
 
 export const defaultAccessibility: RouteAccessibilitySummary = {
-  profile: "wheelchair",
+  profiles: ["wheelchair"],
   dataCoverage: 0.8,
   warningCodes: [],
   communityObstacleIds: [],

@@ -1,12 +1,10 @@
 import {
+  AccessibilityNeedsChoice,
   LoginRequest,
   RegisterAccountRequest,
 } from "../../application/contracts/AuthenticationRequests";
 import { AuthenticationRepository } from "../../application/repositories/AuthenticationRepository";
-import {
-  AuthenticatedUser,
-  UserAccessibilityProfile,
-} from "../../domain/models/AuthenticatedUser";
+import { AuthenticatedUser } from "../../domain/models/AuthenticatedUser";
 import { AuthenticationSession } from "../../domain/models/AuthenticationSession";
 import { AuthenticationRequestError } from "./AuthenticationRequestError";
 import { AuthenticationResponseParser } from "./AuthenticationResponseParser";
@@ -65,14 +63,14 @@ export class HttpAuthenticationRepository implements AuthenticationRepository {
     });
   }
 
-  public async updateAccessibilityProfile(
+  public async updateAccessibilityProfiles(
     accessToken: string,
-    accessibilityProfile: UserAccessibilityProfile | null,
+    choice: AccessibilityNeedsChoice,
   ): Promise<AuthenticatedUser> {
-    const response = await this.send("/api/auth/me/accessibility-profile", {
+    const response = await this.send("/api/auth/me/accessibility-profiles", {
       method: "PUT",
       headers: { Authorization: `Bearer ${accessToken}` },
-      body: JSON.stringify({ accessibilityProfile }),
+      body: JSON.stringify(choice),
     });
     const responseBody: unknown = await response.json().catch((): null => null);
     if (!response.ok) {

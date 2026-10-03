@@ -29,7 +29,7 @@ export type AccessibilityWarningCode =
 export const ARRIVAL_RADIUS_METERS = 25;
 
 export interface RouteAccessibilitySummary {
-  readonly profile: AccessibilityProfileType;
+  readonly profiles: readonly AccessibilityProfileType[];
   readonly dataCoverage: number;
   readonly warningCodes: readonly AccessibilityWarningCode[];
   readonly communityObstacleIds: readonly string[];

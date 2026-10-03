@@ -1,11 +1,9 @@
 import {
+  AccessibilityNeedsChoice,
   LoginRequest,
   RegisterAccountRequest,
 } from "../contracts/AuthenticationRequests";
-import {
-  AuthenticatedUser,
-  UserAccessibilityProfile,
-} from "../../domain/models/AuthenticatedUser";
+import { AuthenticatedUser } from "../../domain/models/AuthenticatedUser";
 import { AuthenticationSession } from "../../domain/models/AuthenticationSession";
 
 export interface AuthenticationRepository {
@@ -14,8 +12,8 @@ export interface AuthenticationRepository {
   refresh(): Promise<AuthenticationSession>;
   logout(): Promise<void>;
   logoutAll(accessToken: string): Promise<void>;
-  updateAccessibilityProfile(
+  updateAccessibilityProfiles(
     accessToken: string,
-    accessibilityProfile: UserAccessibilityProfile | null,
+    choice: AccessibilityNeedsChoice,
   ): Promise<AuthenticatedUser>;
 }

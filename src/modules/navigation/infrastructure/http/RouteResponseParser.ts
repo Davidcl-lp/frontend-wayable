@@ -27,7 +27,7 @@ interface RouteResponseBody {
   readonly distanceMeters: number;
   readonly estimatedDurationSeconds: number;
   readonly accessibility: {
-    readonly profile: AccessibilityProfileType;
+    readonly profiles: AccessibilityProfileType[];
     readonly dataCoverage: number;
     readonly warningCodes: AccessibilityWarningCode[];
     readonly communityObstacleIds: string[];
@@ -113,7 +113,11 @@ export class RouteResponseParser {
       !Number.isInteger(value.estimatedDurationSeconds) ||
       value.estimatedDurationSeconds < 0 ||
       !this.isRecord(accessibility) ||
-      !this.isProfile(accessibility.profile) ||
+      !Array.isArray(accessibility.profiles) ||
+      accessibility.profiles.length === 0 ||
+      !accessibility.profiles.every(
+        (profile: unknown): profile is AccessibilityProfileType => this.isProfile(profile),
+      ) ||
       typeof accessibility.dataCoverage !== "number" ||
       !Number.isFinite(accessibility.dataCoverage) ||
       accessibility.dataCoverage < 0 ||
@@ -134,7 +138,7 @@ export class RouteResponseParser {
       distanceMeters: value.distanceMeters,
       estimatedDurationSeconds: value.estimatedDurationSeconds,
       accessibility: {
-        profile: accessibility.profile,
+        profiles: accessibility.profiles,
         dataCoverage: accessibility.dataCoverage,
         warningCodes: accessibility.warningCodes,
         communityObstacleIds: accessibility.communityObstacleIds,

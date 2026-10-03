@@ -2,6 +2,7 @@ import {
   AccessibilityProfileOption,
   AccessibilityProfileType,
   accessibilityProfileOptions,
+  normalizeAccessibilityProfiles,
 } from "../../domain/models/AccessibilityProfile";
 import { OptionCard } from "@/shared/components/OptionCard";
 import { accessibilityProfileIcons } from "../accessibilityProfileIcons";
@@ -10,18 +11,28 @@ export interface AccessibilityNeedsPickerProps {
   readonly name: string;
   readonly legend: string;
   readonly hint?: string;
-  readonly selectedProfile: AccessibilityProfileType | null;
-  onChange(profile: AccessibilityProfileType | null): void;
+  readonly selectedProfiles: readonly AccessibilityProfileType[];
+  onChange(profiles: AccessibilityProfileType[]): void;
 }
 
 export function AccessibilityNeedsPicker({
   name,
   legend,
   hint,
-  selectedProfile,
+  selectedProfiles,
   onChange,
 }: AccessibilityNeedsPickerProps): React.JSX.Element {
   const hintId = hint === undefined ? undefined : `${name}-hint`;
+
+  function toggle(profile: AccessibilityProfileType): void {
+    onChange(
+      normalizeAccessibilityProfiles(
+        selectedProfiles.includes(profile)
+          ? selectedProfiles.filter((selected: AccessibilityProfileType): boolean => selected !== profile)
+          : [...selectedProfiles, profile],
+      ),
+    );
+  }
 
   return (
     <fieldset className="option-list" aria-describedby={hintId}>
@@ -40,8 +51,8 @@ export function AccessibilityNeedsPicker({
           title={option.label}
           description={option.description}
           icon={accessibilityProfileIcons[option.value]}
-          isSelected={selectedProfile === option.value}
-          onSelect={(): void => onChange(selectedProfile === option.value ? null : option.value)}
+          isSelected={selectedProfiles.includes(option.value)}
+          onSelect={(): void => toggle(option.value)}
         />
       ))}
     </fieldset>

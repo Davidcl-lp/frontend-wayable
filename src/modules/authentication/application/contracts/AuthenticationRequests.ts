@@ -1,10 +1,15 @@
 import { UserAccessibilityProfile } from "../../domain/models/AuthenticatedUser";
 
-export interface RegisterAccountRequest {
+export interface AccessibilityNeedsChoice {
+  readonly accessibilityProfiles: readonly UserAccessibilityProfile[];
+  readonly healthDataConsent: boolean;
+}
+
+export interface RegisterAccountRequest extends AccessibilityNeedsChoice {
   readonly email: string;
   readonly displayName: string;
   readonly password: string;
-  readonly accessibilityProfile: UserAccessibilityProfile | null;
+  readonly confirmsMinimumAge: boolean;
 }
 
 export interface LoginRequest {

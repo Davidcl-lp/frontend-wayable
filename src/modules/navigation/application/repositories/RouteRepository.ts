@@ -5,7 +5,7 @@ import { RoutePath } from "../../domain/models/RoutePath";
 export interface FindRouteRequest {
   readonly origin: GeoCoordinate;
   readonly destination: GeoCoordinate;
-  readonly accessibilityProfile: AccessibilityProfileType;
+  readonly accessibilityProfiles: readonly AccessibilityProfileType[];
   readonly signal?: AbortSignal;
 }
 
