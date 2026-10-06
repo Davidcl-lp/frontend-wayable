@@ -10,6 +10,8 @@ import {
 import {
   AccessibilityNeedsChoice,
   LoginRequest,
+  NewPasswordRequest,
+  PasswordResetRequest,
   RegisterAccountRequest,
 } from "../../application/contracts/AuthenticationRequests";
 import {
@@ -217,6 +219,43 @@ export function AuthenticationProvider({
     [session],
   );
 
+  const requestPasswordReset = useCallback(
+    async (request: PasswordResetRequest): Promise<void> => {
+      setPendingAction("request-password-reset");
+      setErrorMessage(null);
+      try {
+        await dependencies.requestPasswordResetService.execute(request);
+      } catch (error: unknown) {
+        setErrorMessage(getErrorMessage(error));
+        throw error;
+      } finally {
+        setPendingAction(null);
+      }
+    },
+    [],
+  );
+
+  const setNewPassword = useCallback(
+    async (request: NewPasswordRequest): Promise<void> => {
+      setPendingAction("set-new-password");
+      setErrorMessage(null);
+      try {
+        await dependencies.setNewPasswordService.execute(request);
+        clearSession();
+      } catch (error: unknown) {
+        setErrorMessage(
+          error instanceof AuthenticationRequestError && error.statusCode === 400
+            ? "El enlace no es válido, ya se ha usado o ha caducado. Pide uno nuevo."
+            : getErrorMessage(error),
+        );
+        throw error;
+      } finally {
+        setPendingAction(null);
+      }
+    },
+    [clearSession],
+  );
+
   const clearError = useCallback((): void => setErrorMessage(null), []);
 
   const contextValue = useMemo<AuthenticationContextValue>(
@@ -231,6 +270,8 @@ export function AuthenticationProvider({
       logout,
       logoutAll,
       updateAccessibilityProfiles,
+      requestPasswordReset,
+      setNewPassword,
       clearError,
     }),
     [
@@ -241,7 +282,9 @@ export function AuthenticationProvider({
       logoutAll,
       pendingAction,
       register,
+      requestPasswordReset,
       session,
+      setNewPassword,
       status,
       updateAccessibilityProfiles,
     ],

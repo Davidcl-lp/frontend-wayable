@@ -1,6 +1,8 @@
 import {
   AccessibilityNeedsChoice,
   LoginRequest,
+  NewPasswordRequest,
+  PasswordResetRequest,
   RegisterAccountRequest,
 } from "../contracts/AuthenticationRequests";
 import { AuthenticatedUser } from "../../domain/models/AuthenticatedUser";
@@ -16,4 +18,6 @@ export interface AuthenticationRepository {
     accessToken: string,
     choice: AccessibilityNeedsChoice,
   ): Promise<AuthenticatedUser>;
+  requestPasswordReset(request: PasswordResetRequest): Promise<void>;
+  setNewPassword(request: NewPasswordRequest): Promise<void>;
 }

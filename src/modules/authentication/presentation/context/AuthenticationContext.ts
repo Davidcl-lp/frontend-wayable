@@ -4,6 +4,8 @@ import { createContext } from "react";
 import {
   AccessibilityNeedsChoice,
   LoginRequest,
+  NewPasswordRequest,
+  PasswordResetRequest,
   RegisterAccountRequest,
 } from "../../application/contracts/AuthenticationRequests";
 import { AuthenticatedUser } from "../../domain/models/AuthenticatedUser";
@@ -33,6 +35,8 @@ export interface AuthenticationContextValue {
   logout(): Promise<void>;
   logoutAll(): Promise<void>;
   updateAccessibilityProfiles(choice: AccessibilityNeedsChoice): Promise<void>;
+  requestPasswordReset(request: PasswordResetRequest): Promise<void>;
+  setNewPassword(request: NewPasswordRequest): Promise<void>;
   clearError(): void;
 }
 

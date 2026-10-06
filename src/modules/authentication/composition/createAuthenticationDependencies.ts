@@ -1,4 +1,8 @@
 import { publicEnvironment } from "@/shared/config/publicEnvironment";
+import {
+  RequestPasswordResetService,
+  SetNewPasswordService,
+} from "../application/services/PasswordResetServices";
 import { LoginService } from "../application/services/LoginService";
 import { LogoutAllSessionsService } from "../application/services/LogoutAllSessionsService";
 import { LogoutService } from "../application/services/LogoutService";
@@ -15,6 +19,8 @@ export interface AuthenticationDependencies {
   readonly logoutService: LogoutService;
   readonly logoutAllSessionsService: LogoutAllSessionsService;
   readonly updateAccessibilityProfilesService: UpdateAccessibilityProfilesService;
+  readonly requestPasswordResetService: RequestPasswordResetService;
+  readonly setNewPasswordService: SetNewPasswordService;
 }
 
 export function createAuthenticationDependencies(): AuthenticationDependencies {
@@ -30,5 +36,7 @@ export function createAuthenticationDependencies(): AuthenticationDependencies {
     logoutService: new LogoutService(repository),
     logoutAllSessionsService: new LogoutAllSessionsService(repository),
     updateAccessibilityProfilesService: new UpdateAccessibilityProfilesService(repository),
+    requestPasswordResetService: new RequestPasswordResetService(repository),
+    setNewPasswordService: new SetNewPasswordService(repository),
   };
 }

@@ -1,6 +1,8 @@
 import {
   AccessibilityNeedsChoice,
   LoginRequest,
+  NewPasswordRequest,
+  PasswordResetRequest,
   RegisterAccountRequest,
 } from "../../application/contracts/AuthenticationRequests";
 import { AuthenticationRepository } from "../../application/repositories/AuthenticationRepository";
@@ -60,6 +62,20 @@ export class HttpAuthenticationRepository implements AuthenticationRepository {
     await this.requestEmpty("/api/auth/logout-all", {
       method: "POST",
       headers: { Authorization: `Bearer ${accessToken}` },
+    });
+  }
+
+  public async requestPasswordReset(request: PasswordResetRequest): Promise<void> {
+    await this.requestEmpty("/api/auth/password-reset", {
+      method: "POST",
+      body: JSON.stringify(request),
+    });
+  }
+
+  public async setNewPassword(request: NewPasswordRequest): Promise<void> {
+    await this.requestEmpty("/api/auth/password-reset/confirm", {
+      method: "POST",
+      body: JSON.stringify(request),
     });
   }
 

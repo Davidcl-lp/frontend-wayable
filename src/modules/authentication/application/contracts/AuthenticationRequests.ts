@@ -16,3 +16,12 @@ export interface LoginRequest {
   readonly email: string;
   readonly password: string;
 }
+
+export interface PasswordResetRequest {
+  readonly email: string;
+}
+
+export interface NewPasswordRequest {
+  readonly token: string;
+  readonly password: string;
+}
