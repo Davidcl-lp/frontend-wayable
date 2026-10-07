@@ -1823,6 +1823,10 @@ a {
   font-size: 0.875rem;
 }
 
+.navigation-status:empty {
+  display: none;
+}
+
 .route-overview {
   gap: 0.625rem;
   padding-top: 1rem;
@@ -1927,6 +1931,182 @@ a {
   color: var(--color-text-muted);
   font-size: 0.875rem;
   line-height: 1.4;
+}
+
+.route-map {
+  position: relative;
+}
+
+.route-map > .navigation-map,
+.route-map > .map-loading {
+  position: absolute;
+  inset: 0;
+}
+
+.route-map__header {
+  position: absolute;
+  z-index: 1000;
+  top: 0;
+  right: 0;
+  left: 0;
+}
+
+.route-map__sheet {
+  position: absolute;
+  z-index: 1000;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding-top: 1.25rem;
+  padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
+}
+
+.active-navigation {
+  position: absolute;
+  z-index: 1000;
+  inset: 0;
+  pointer-events: none;
+}
+
+.active-navigation__instruction,
+.active-navigation__controls {
+  position: absolute;
+  border: 0;
+  box-shadow: var(--shadow-surface);
+  pointer-events: auto;
+}
+
+.active-navigation__instruction {
+  top: max(0.75rem, env(safe-area-inset-top));
+  left: 50%;
+  display: flex;
+  width: min(31rem, calc(100vw - 1.5rem));
+  align-items: center;
+  gap: 0.75rem;
+  transform: translateX(-50%);
+}
+
+.active-navigation__copy {
+  min-width: 0;
+}
+
+.active-navigation__copy h1 {
+  margin: 0.125rem 0 0;
+  color: var(--color-text);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.active-navigation__copy p {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0.25rem 0 0;
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.active-navigation__controls {
+  right: 0.75rem;
+  bottom: max(0.75rem, env(safe-area-inset-bottom));
+  left: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.active-navigation__progress {
+  display: grid;
+  min-width: 0;
+  gap: 0.125rem;
+}
+
+.active-navigation__progress strong {
+  color: var(--color-text);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.active-navigation__progress span {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.active-navigation__progress small {
+  max-width: 14rem;
+  overflow: hidden;
+  color: var(--color-brand-700);
+  font-size: 0.75rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.active-navigation__instruction--off-route {
+  outline: 3px solid var(--color-warning-700);
+  outline-offset: -3px;
+}
+
+.active-navigation--arrived {
+  background: rgb(15 41 54 / 32%);
+  pointer-events: auto;
+}
+
+.navigation-arrival__pio {
+  width: 6.5rem;
+  height: 6.5rem;
+  border-radius: 50%;
+  background: #fff1b8;
+  padding: 0.5rem;
+  box-sizing: border-box;
+}
+
+.navigation-arrival {
+  position: absolute;
+  right: 0.75rem;
+  bottom: max(0.75rem, env(safe-area-inset-bottom));
+  left: 0.75rem;
+  display: grid;
+  max-width: 31rem;
+  justify-items: start;
+  gap: 1rem;
+  margin: 0 auto;
+  border: 0;
+  box-shadow: var(--shadow-sheet);
+  padding: 1.5rem;
+}
+
+.navigation-arrival__copy h1 {
+  margin: 0.25rem 0 0;
+  color: var(--color-text);
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.navigation-arrival__copy h1:focus {
+  outline: none;
+}
+
+.navigation-arrival__copy p {
+  margin: 0.375rem 0 0;
+  color: var(--color-text-muted);
+}
+
+.navigation-arrival__actions {
+  display: grid;
+  width: 100%;
+  gap: 0.625rem;
 }
 
 .route-coverage-legend {
