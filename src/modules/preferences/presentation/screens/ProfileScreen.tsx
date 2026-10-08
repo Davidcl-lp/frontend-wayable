@@ -1,14 +1,19 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { FiDownload, FiLogIn, FiLogOut, FiShield, FiSmartphone, FiUser } from "react-icons/fi";
+import { useRouter, useSearchParams } from "next/navigation";
+import { FiAward, FiDownload, FiLogIn, FiLogOut, FiShield, FiSmartphone, FiUser } from "react-icons/fi";
 import { useAuthentication } from "@/modules/authentication/presentation/hooks/useAuthentication";
-import { getAccessibilityProfileOption } from "@/modules/navigation/domain/models/AccessibilityProfile";
+import { useCommunity } from "@/modules/community/presentation/hooks/useCommunity";
+import { describeAccessibilityProfiles } from "@/modules/navigation/domain/models/AccessibilityProfile";
 import { getAccessibilityNeedsIcon } from "@/modules/navigation/presentation/accessibilityProfileIcons";
+import { useNavigationSession } from "@/modules/navigation/presentation/hooks/useNavigationSession";
+import { ContrastMode, TextSize } from "../../domain/models/UserPreferences";
+import { usePreferences } from "../hooks/usePreferences";
 import { AppScreen } from "@/shared/components/AppScreen";
 import { Brand } from "@/shared/components/Brand";
 import { Button, ButtonLink } from "@/shared/components/Button";
 import { Card } from "@/shared/components/Card";
+import { ChoiceGroup, ChoiceOption } from "@/shared/components/ChoiceGroup";
 import { IconTile } from "@/shared/components/IconTile";
 import { LinkCard } from "@/shared/components/LinkCard";
 import { ListItem } from "@/shared/components/ListItem";
@@ -16,14 +21,28 @@ import { Notice } from "@/shared/components/Notice";
 import { PageIntro } from "@/shared/components/PageIntro";
 import { useInstallPrompt } from "@/shared/hooks/useInstallPrompt";
 
+const textSizeOptions: readonly ChoiceOption<TextSize>[] = [
+  { value: "standard", label: "Estándar" },
+  { value: "large", label: "Grande" },
+  { value: "extra-large", label: "Muy grande" },
+];
+
+const contrastOptions: readonly ChoiceOption<ContrastMode>[] = [
+  { value: "standard", label: "Estándar" },
+  { value: "high", label: "Alto" },
+];
+
 const memberSinceFormatter = new Intl.DateTimeFormat("es-ES", { dateStyle: "long" });
 
 export function ProfileScreen(): React.JSX.Element {
   const authentication = useAuthentication();
+  const community = useCommunity();
+  const { preferences, setTextSize, setContrast, resetWelcomeForThisVisit } = usePreferences();
   const router = useRouter();
+  const { preferredProfiles } = useNavigationSession();
   const installPrompt = useInstallPrompt();
   const user = authentication.user;
-  const accessibilityProfile = user?.accessibilityProfile ?? null;
+  const wasAccountDeleted = useSearchParams().get("cuenta") === "eliminada" && user === null;
 
   return (
     <AppScreen
@@ -37,20 +56,47 @@ export function ProfileScreen(): React.JSX.Element {
     >
       <PageIntro title="Tu Wayable." description="Configura cómo quieres moverte." />
 
-      {user !== null && (
-        <LinkCard
-          href="/necesidades"
-          tone="soft"
-          icon={getAccessibilityNeedsIcon(accessibilityProfile === null ? [] : [accessibilityProfile])}
-          title="Mis necesidades"
-          description={
-            accessibilityProfile === null
-              ? "Sin elegir · elegir ahora"
-              : `${getAccessibilityProfileOption(accessibilityProfile).label} · editar`
-          }
-        />
+      {wasAccountDeleted && (
+        <Notice tone="neutral" role="status" title="Tu cuenta se ha eliminado">
+          Hemos borrado tu cuenta y los datos vinculados a ella, y también tus necesidades
+          y el borrador de reporte de este navegador.
+        </Notice>
       )}
 
+      <LinkCard
+        href="/necesidades?volver=/perfil"
+        tone="soft"
+        icon={getAccessibilityNeedsIcon(preferredProfiles)}
+        title="Mis necesidades"
+        description={
+          preferredProfiles.length === 0
+            ? "Sin elegir · elegir ahora"
+            : `${describeAccessibilityProfiles(preferredProfiles)} · editar`
+        }
+      />
+
+      <h2 className="section-title">Preferencias de la interfaz</h2>
+      <Card className="settings-card">
+        <ChoiceGroup
+          name="text-size"
+          legend="Tamaño del texto"
+          hint="Se aplica a todas las pantallas de este dispositivo."
+          options={textSizeOptions}
+          value={preferences.textSize}
+          onChange={setTextSize}
+        />
+      </Card>
+      <Card className="settings-card">
+        <ChoiceGroup
+          name="contrast"
+          legend="Contraste"
+          hint="El contraste alto oscurece los textos secundarios y los bordes, y subraya los enlaces."
+          options={contrastOptions}
+          value={preferences.contrast}
+          onChange={setContrast}
+        />
+      </Card>
+      
       <Card className="settings-card">
         <ListItem
           leading={<IconTile icon={<FiSmartphone />} />}
@@ -77,7 +123,7 @@ export function ProfileScreen(): React.JSX.Element {
         )}
       </Card>
 
-      <h2 className="section-title">Cuenta</h2>
+      <h2 className="section-title">Cuenta y privacidad</h2>
       {authentication.status === "restoring" && (
         <div className="account-loading" role="status">
           <span className="ui-spinner" aria-hidden="true" />
@@ -88,7 +134,7 @@ export function ProfileScreen(): React.JSX.Element {
       {authentication.status === "unauthenticated" && (
         <>
           <p className="screen-lead">
-            Con una cuenta guardas tu perfil de accesibilidad.
+            Con una cuenta guardas tus preferencias y puedes reportar obstáculos.
           </p>
           <ButtonLink href="/login?volver=/perfil" size="large" fullWidth leadingIcon={<FiLogIn />}>
             Iniciar sesión
@@ -122,6 +168,16 @@ export function ProfileScreen(): React.JSX.Element {
               </div>
             </dl>
           </Card>
+          <LinkCard
+            href="/perfil/reputacion"
+            icon={<FiAward />}
+            title="Reputación comunitaria"
+            description={
+              community.profile === null
+                ? "Consulta tu nivel y tus aportaciones"
+                : `${Math.round(community.profile.score)} de 100 · ver detalle`
+            }
+          />
           {authentication.errorMessage && (
             <Notice tone="danger" role="alert">{authentication.errorMessage}</Notice>
           )}
@@ -134,7 +190,10 @@ export function ProfileScreen(): React.JSX.Element {
             onClick={(): void => {
               void authentication
                 .logout()
-                .then((): void => router.replace("/"))
+                .then((): void => {
+                  resetWelcomeForThisVisit();
+                  router.replace("/bienvenida");
+                })
                 .catch((): void => undefined);
             }}
           >
@@ -152,8 +211,10 @@ export function ProfileScreen(): React.JSX.Element {
           >
             Cerrar sesión en todos los dispositivos
           </Button>
+          
         </>
       )}
+      
     </AppScreen>
   );
 }

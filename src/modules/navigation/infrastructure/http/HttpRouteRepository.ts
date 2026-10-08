@@ -22,7 +22,7 @@ export class HttpRouteRepository implements RouteRepository {
       originLongitude: String(request.origin.longitude),
       destinationLatitude: String(request.destination.latitude),
       destinationLongitude: String(request.destination.longitude),
-      accessibilityProfile: request.accessibilityProfile,
+      accessibilityProfiles: request.accessibilityProfiles.join(","),
     }).toString();
     const response = await fetch(requestUrl, {
       ...(request.signal === undefined ? {} : { signal: request.signal }),

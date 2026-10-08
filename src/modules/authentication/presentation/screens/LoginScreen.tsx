@@ -17,8 +17,8 @@ export function LoginScreen(): React.JSX.Element {
   const searchParameters = useSearchParams();
   const authentication = useAuthentication();
   const { clearError } = authentication;
-  const returnPath = getSafeReturnPath(searchParameters.get("volver"), "/");
-  const signupHref = returnPath === "/" ? "/signup" : `/signup?volver=${encodeURIComponent(returnPath)}`;
+  const returnPath = getSafeReturnPath(searchParameters.get("volver"), "/explorar");
+  const signupHref = returnPath === "/explorar" ? "/signup" : `/signup?volver=${encodeURIComponent(returnPath)}`;
 
   useEffect((): void => clearError(), [clearError]);
 
@@ -39,14 +39,13 @@ export function LoginScreen(): React.JSX.Element {
       });
       router.replace(returnPath);
     } catch {
-      return;
     }
   }
 
   return (
     <AuthenticationPageFrame
       screenTitle="Iniciar sesión"
-      backHref="/"
+      backHref="/explorar"
       showBrand
       eyebrow="Continúa tu camino"
       title={<>Qué bien verte<br />por aquí.</>}
@@ -55,12 +54,15 @@ export function LoginScreen(): React.JSX.Element {
       <form className="auth-form" onSubmit={handleSubmit}>
         <TextField id="login-email" name="email" type="email" label="Correo electrónico" placeholder="tu@correo.com" leadingIcon={<FiMail />} autoComplete="email" required />
         <PasswordField id="login-password" name="password" label="Contraseña" placeholder="Introduce tu contraseña" leadingIcon={<FiLock />} autoComplete="current-password" required />
+        <p className="screen-note">
+          <Link href="/recuperar" className="text-link">¿Has olvidado tu contraseña?</Link>
+        </p>
         {authentication.errorMessage && <Notice tone="danger" role="alert">{authentication.errorMessage}</Notice>}
         <Button size="large" fullWidth type="submit" isLoading={authentication.pendingAction === "login"}>Entrar</Button>
       </form>
       <ButtonLink href={signupHref} variant="secondary" size="large" fullWidth>Crear una cuenta</ButtonLink>
       <p className="screen-note screen-note--center">
-        También puedes <Link href="/" className="text-link">explorar el mapa sin cuenta</Link>.
+        También puedes <Link href="/explorar" className="text-link">explorar el mapa sin cuenta</Link>.
       </p>
     </AuthenticationPageFrame>
   );

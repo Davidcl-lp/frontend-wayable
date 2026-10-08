@@ -13,7 +13,8 @@ export interface AuthenticatedUserData {
   readonly id: string;
   readonly email: string;
   readonly displayName: string;
-  readonly accessibilityProfile: UserAccessibilityProfile | null;
+  readonly accessibilityProfiles: readonly UserAccessibilityProfile[];
+  readonly healthDataConsentGrantedAt: Date | null;
   readonly createdAt: Date;
 }
 
@@ -21,15 +22,21 @@ export class AuthenticatedUser {
   public readonly id: string;
   public readonly email: string;
   public readonly displayName: string;
-  public readonly accessibilityProfile: UserAccessibilityProfile | null;
+  public readonly accessibilityProfiles: readonly UserAccessibilityProfile[];
+  public readonly healthDataConsentGrantedAt: Date | null;
   public readonly createdAt: Date;
 
   public constructor(data: AuthenticatedUserData) {
     this.id = data.id;
     this.email = data.email;
     this.displayName = data.displayName;
-    this.accessibilityProfile = data.accessibilityProfile;
+    this.accessibilityProfiles = data.accessibilityProfiles;
+    this.healthDataConsentGrantedAt = data.healthDataConsentGrantedAt;
     this.createdAt = data.createdAt;
+  }
+
+  public get storesAccessibilityNeeds(): boolean {
+    return this.accessibilityProfiles.length > 0;
   }
 
   public get initials(): string {

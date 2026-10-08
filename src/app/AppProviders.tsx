@@ -3,6 +3,7 @@
 import { ReactNode } from "react";
 import { AuthenticationProvider } from "@/modules/authentication/presentation/context/AuthenticationProvider";
 import { CommunityProvider } from "@/modules/community/presentation/context/CommunityProvider";
+import { NavigationSessionProvider } from "@/modules/navigation/presentation/context/NavigationSessionProvider";
 import { PreferencesProvider } from "@/modules/preferences/presentation/context/PreferencesProvider";
 
 export interface AppProvidersProps {
@@ -13,7 +14,9 @@ export function AppProviders({ children }: AppProvidersProps): React.JSX.Element
   return (
     <AuthenticationProvider>
       <PreferencesProvider>
-        <CommunityProvider>{children}</CommunityProvider>
+        <NavigationSessionProvider>
+          <CommunityProvider>{children}</CommunityProvider>
+        </NavigationSessionProvider>
       </PreferencesProvider>
     </AuthenticationProvider>
   );

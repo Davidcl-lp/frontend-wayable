@@ -181,7 +181,7 @@ describe("NavigationGuide", (): void => {
       coordinates: [],
       distanceMeters: 0,
       estimatedDurationSeconds: 0,
-      accessibility: { profile: "wheelchair", dataCoverage: 0, warningCodes: [], communityObstacleIds: [] },
+      accessibility: { profiles: ["wheelchair"], dataCoverage: 0, warningCodes: [], communityObstacleIds: [] },
     }));
     const update = guide.update(pointAt(0), 45);
     expect(update.events).toEqual([]);
