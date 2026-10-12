@@ -15,6 +15,7 @@ import { IconTile } from "@/shared/components/IconTile";
 import { ListItem } from "@/shared/components/ListItem";
 import { Notice } from "@/shared/components/Notice";
 import { DailyOpeningHours, PlaceDetails } from "../../domain/models/PlaceDetails";
+import { PlaceReviewsSection } from "../components/PlaceReviewsSection";
 import { usePlaceDetails } from "../hooks/usePlaceDetails";
 import {
   describeDay,
@@ -134,7 +135,7 @@ function PlaceCard({ place, header }: PlaceCardProps): React.JSX.Element {
 
       
 
-      
+      <PlaceReviewsSection placeId={place.id} placeName={place.name} />
 
       {place.openingHours !== null && <OpeningHoursSection place={place} />}
 
