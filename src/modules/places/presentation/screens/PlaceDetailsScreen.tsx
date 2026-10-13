@@ -15,6 +15,7 @@ import { IconTile } from "@/shared/components/IconTile";
 import { ListItem } from "@/shared/components/ListItem";
 import { Notice } from "@/shared/components/Notice";
 import { DailyOpeningHours, PlaceDetails } from "../../domain/models/PlaceDetails";
+import { PlaceQuestionsSection } from "../components/PlaceQuestionsSection";
 import { PlaceReviewsSection } from "../components/PlaceReviewsSection";
 import { usePlaceDetails } from "../hooks/usePlaceDetails";
 import {
@@ -133,7 +134,7 @@ function PlaceCard({ place, header }: PlaceCardProps): React.JSX.Element {
         )}
       </section>
 
-      
+      <PlaceQuestionsSection placeId={place.id} profiles={controller.accessibilityProfiles} />
 
       <PlaceReviewsSection placeId={place.id} placeName={place.name} />
 
