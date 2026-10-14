@@ -1,7 +1,7 @@
 "use client";
 
 import L, { LeafletMouseEvent } from "leaflet";
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   MapContainer,
   Marker,
@@ -21,6 +21,7 @@ import { MapAccessibility } from "@/shared/map/MapAccessibility";
 import { VectorBaseLayer } from "@/shared/map/VectorBaseLayer";
 import { GeographicBounds, PhysicalObstacle, PhysicalObstacleType } from "@/modules/community/domain/models/CommunityModels";
 import { joinClassNames } from "@/shared/utils/joinClassNames";
+import { WheelchairStar } from "@/shared/components/WheelchairStar";
 
 const defaultMapCenter: [number, number] = [28.1235, -15.4363];
 const originMarkerIcon = createMarkerIcon("A", "origin");
@@ -31,6 +32,16 @@ export interface MapFocusRequest {
   readonly coordinate: GeoCoordinate;
   readonly zoom: number;
 }
+
+export interface MapPlacePin {
+  readonly placeId: string;
+  readonly name: string;
+  readonly coordinate: GeoCoordinate;
+  readonly averageRating: number | null;
+  readonly reviewCount: number;
+}
+
+const placeLabelMinimumZoom = 15;
 
 export interface MapFitPadding {
   readonly top: number;
@@ -48,6 +59,8 @@ export interface NavigationMapProps {
   readonly headingDegrees?: number | null;
   readonly communityObstacles?: readonly PhysicalObstacle[];
   readonly selectedObstacleId?: string | null;
+  readonly placePins?: readonly MapPlacePin[];
+  readonly selectedPlaceId?: string | null;
   readonly focusRequest?: MapFocusRequest | null;
   readonly fitPadding?: MapFitPadding;
   readonly showZoomControl?: boolean;
@@ -55,6 +68,7 @@ export interface NavigationMapProps {
   readonly className?: string;
   onCoordinateSelect?(coordinate: GeoCoordinate): void;
   onObstacleSelect?(obstacle: PhysicalObstacle): void;
+  onPlaceSelect?(pin: MapPlacePin): void;
   onBoundsChange?(bounds: GeographicBounds): void;
 }
 
@@ -69,6 +83,8 @@ export function NavigationMap({
   headingDegrees = null,
   communityObstacles = [],
   selectedObstacleId = null,
+  placePins = [],
+  selectedPlaceId = null,
   focusRequest = null,
   fitPadding = defaultFitPadding,
   showZoomControl = true,
@@ -76,6 +92,7 @@ export function NavigationMap({
   className,
   onCoordinateSelect,
   onObstacleSelect,
+  onPlaceSelect,
   onBoundsChange,
 }: NavigationMapProps): React.JSX.Element {
   const positionMarkerRef = useRef<L.Marker | null>(null);
@@ -174,9 +191,76 @@ export function NavigationMap({
           />
         ),
       )}
+      {!isNavigationActive && placePins.length > 0 && (
+        <PlacePinsLayer pins={placePins} selectedPlaceId={selectedPlaceId} onPlaceSelect={onPlaceSelect} />
+      )}
     </MapContainer>
   );
 }
+
+interface PlacePinsLayerProps {
+  readonly pins: readonly MapPlacePin[];
+  readonly selectedPlaceId: string | null;
+  readonly onPlaceSelect: ((pin: MapPlacePin) => void) | undefined;
+}
+
+function PlacePinsLayer({ pins, selectedPlaceId, onPlaceSelect }: PlacePinsLayerProps): React.JSX.Element {
+  const map = useMap();
+  const [zoom, setZoom] = useState<number>(map.getZoom());
+  useMapEvents({ zoomend(): void { setZoom(map.getZoom()); } });
+  const showLabels = zoom >= placeLabelMinimumZoom;
+
+  return (
+    <>
+      {pins.map((pin: MapPlacePin): React.JSX.Element => {
+        const isSelected = pin.placeId === selectedPlaceId;
+        return (
+          <Marker
+            key={`${pin.placeId}:${pin.reviewCount}:${pin.averageRating ?? "none"}`}
+            position={[pin.coordinate.latitude, pin.coordinate.longitude]}
+            icon={createPlacePinIcon(pin, showLabels || isSelected || pin.averageRating === null, isSelected)}
+            title={describePlacePin(pin)}
+            alt={describePlacePin(pin)}
+            zIndexOffset={isSelected ? 600 : 100}
+            eventHandlers={{ click(): void { onPlaceSelect?.(pin); } }}
+          />
+        );
+      })}
+    </>
+  );
+}
+
+const ratingFormatter = new Intl.NumberFormat("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+function describePlacePin(pin: MapPlacePin): string {
+  return pin.averageRating === null
+    ? `${pin.name}: sin opiniones`
+    : `${pin.name}: accesibilidad ${ratingFormatter.format(pin.averageRating)} de 5, ${pin.reviewCount === 1 ? "1 opinión" : `${pin.reviewCount} opiniones`}`;
+}
+
+const filledStarMarkup = renderToStaticMarkup(<WheelchairStar filled />);
+const emptyStarMarkup = renderToStaticMarkup(<WheelchairStar filled={false} />);
+
+function createPlacePinIcon(pin: MapPlacePin, showLabel: boolean, isSelected: boolean): L.DivIcon {
+  const selectedClass = isSelected ? " place-pin--selected" : "";
+  if (!showLabel) {
+    return L.divIcon({
+      className: "place-pin-shell",
+      html: `<span class="place-pin-dot${selectedClass}"></span>`,
+      iconSize: [16, 16],
+      iconAnchor: [8, 8],
+    });
+  }
+  const isRated = pin.averageRating !== null;
+  const label = isRated ? ratingFormatter.format(pin.averageRating ?? 0) : "Sin valorar";
+  return L.divIcon({
+    className: "place-pin-shell",
+    html: `<span class="place-pin ${isRated ? "place-pin--rated" : "place-pin--unrated"}${selectedClass}"><span class="place-pin__star">${isRated ? filledStarMarkup : emptyStarMarkup}</span><span>${label}</span></span>`,
+    iconSize: [isRated ? 64 : 104, 32],
+    iconAnchor: [isRated ? 32 : 52, 16],
+  });
+}
+
 function MapBoundsListener({
   onBoundsChange,
 }: {

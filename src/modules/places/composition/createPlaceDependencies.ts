@@ -1,5 +1,6 @@
 import { publicEnvironment } from "@/shared/config/publicEnvironment";
 import { GetPlaceDetailsService } from "../application/services/GetPlaceDetailsService";
+import { ListNearbyPlacesService } from "../application/services/ListNearbyPlacesService";
 import {
   AnswerPlaceQuestionService,
   GetOwnPlaceAnswersService,
@@ -11,6 +12,7 @@ import {
   ListRatedPlacesService,
   SaveOwnPlaceReviewService,
 } from "../application/services/PlaceReviewServices";
+import { HttpNearbyPlaceRepository } from "../infrastructure/http/HttpNearbyPlaceRepository";
 import { HttpPlaceAnswerRepository } from "../infrastructure/http/HttpPlaceAnswerRepository";
 import { HttpPlaceDetailsRepository } from "../infrastructure/http/HttpPlaceDetailsRepository";
 import { HttpPlaceReviewRepository } from "../infrastructure/http/HttpPlaceReviewRepository";
@@ -25,6 +27,7 @@ export interface PlaceDependencies {
   readonly getPlaceAnswersService: GetPlaceAnswersService;
   readonly getOwnPlaceAnswersService: GetOwnPlaceAnswersService;
   readonly answerPlaceQuestionService: AnswerPlaceQuestionService;
+  readonly listNearbyPlacesService: ListNearbyPlacesService;
 }
 
 export function createPlaceDependencies(): PlaceDependencies {
@@ -41,5 +44,6 @@ export function createPlaceDependencies(): PlaceDependencies {
     getPlaceAnswersService: new GetPlaceAnswersService(answerRepository),
     getOwnPlaceAnswersService: new GetOwnPlaceAnswersService(answerRepository),
     answerPlaceQuestionService: new AnswerPlaceQuestionService(answerRepository),
+    listNearbyPlacesService: new ListNearbyPlacesService(new HttpNearbyPlaceRepository(publicEnvironment.apiBaseUrl)),
   };
 }
