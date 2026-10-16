@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ReactNode } from "react";
-import { FiMap, FiUser, FiUsers } from "react-icons/fi";
+import { FiList, FiMap, FiUser, FiUsers } from "react-icons/fi";
 import { joinClassNames } from "../utils/joinClassNames";
 import { Brand } from "./Brand";
 
@@ -21,6 +21,7 @@ const appTabs: readonly AppTab[] = [
     icon: <FiMap />,
     sections: ["/", "/explorar", "/planificar", "/recorrido", "/necesidades"],
   },
+  { href: "/sitios", label: "Sitios", icon: <FiList />, sections: ["/sitios", "/lugar"] },
   { href: "/comunidad", label: "Comunidad", icon: <FiUsers />, sections: ["/comunidad"] },
   { href: "/perfil", label: "Perfil", icon: <FiUser />, sections: ["/perfil"] },
 ];
@@ -40,7 +41,11 @@ export function AppTabBar(): React.JSX.Element {
         <Brand compact />
       </span>
       <ul className="app-tab-bar__list">
-        {appTabs.map((tab: AppTab): React.JSX.Element => renderTab(tab, pathname))}
+        {appTabs.slice(0, 2).map((tab: AppTab): React.JSX.Element => renderTab(tab, pathname))}
+                <li className="app-tab-bar__assistant">
+          
+        </li>
+        {appTabs.slice(2).map((tab: AppTab): React.JSX.Element => renderTab(tab, pathname))}
       </ul>
     </nav>
   );

@@ -77,6 +77,10 @@ export function ExploreScreen(): React.JSX.Element {
           className="explore__place-search"
           searchPlacesService={dependencies.searchPlacesService}
           onLocationSelect={(location: MapLocation): void => {
+            if (location.placeId !== undefined) {
+              router.push(`/lugar/${location.placeId}`);
+              return;
+            }
             setFocusRequest({ coordinate: location.coordinate, zoom: 17 });
           }}
         />
