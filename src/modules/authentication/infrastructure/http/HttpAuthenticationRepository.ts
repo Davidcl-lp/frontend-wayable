@@ -1,5 +1,6 @@
 import {
   AccessibilityNeedsChoice,
+  DeleteAccountRequest,
   LoginRequest,
   NewPasswordRequest,
   PasswordResetRequest,
@@ -75,6 +76,17 @@ export class HttpAuthenticationRepository implements AuthenticationRepository {
   public async setNewPassword(request: NewPasswordRequest): Promise<void> {
     await this.requestEmpty("/api/auth/password-reset/confirm", {
       method: "POST",
+      body: JSON.stringify(request),
+    });
+  }
+
+  public async deleteAccount(
+    accessToken: string,
+    request: DeleteAccountRequest,
+  ): Promise<void> {
+    await this.requestEmpty("/api/auth/me", {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${accessToken}` },
       body: JSON.stringify(request),
     });
   }

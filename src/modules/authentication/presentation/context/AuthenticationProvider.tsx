@@ -9,6 +9,7 @@ import {
 } from "react";
 import {
   AccessibilityNeedsChoice,
+  DeleteAccountRequest,
   LoginRequest,
   NewPasswordRequest,
   PasswordResetRequest,
@@ -219,6 +220,31 @@ export function AuthenticationProvider({
     [session],
   );
 
+  const deleteAccount = useCallback(
+    async (request: DeleteAccountRequest): Promise<void> => {
+      if (session === null) {
+        throw new Error("Inicia sesión para eliminar tu cuenta.");
+      }
+
+      setPendingAction("delete-account");
+      setErrorMessage(null);
+      try {
+        await dependencies.deleteAccountService.execute(session.accessToken, request);
+        clearSession();
+      } catch (error: unknown) {
+        setErrorMessage(
+          error instanceof AuthenticationRequestError && error.statusCode === 401
+            ? "La contraseña no es correcta."
+            : getErrorMessage(error),
+        );
+        throw error;
+      } finally {
+        setPendingAction(null);
+      }
+    },
+    [clearSession, session],
+  );
+
   const requestPasswordReset = useCallback(
     async (request: PasswordResetRequest): Promise<void> => {
       setPendingAction("request-password-reset");
@@ -270,12 +296,14 @@ export function AuthenticationProvider({
       logout,
       logoutAll,
       updateAccessibilityProfiles,
+      deleteAccount,
       requestPasswordReset,
       setNewPassword,
       clearError,
     }),
     [
       clearError,
+      deleteAccount,
       errorMessage,
       login,
       logout,

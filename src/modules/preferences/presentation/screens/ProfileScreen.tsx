@@ -3,6 +3,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { FiAward, FiDownload, FiLogIn, FiLogOut, FiShield, FiSmartphone, FiUser } from "react-icons/fi";
 import { useAuthentication } from "@/modules/authentication/presentation/hooks/useAuthentication";
+import { DeleteAccountSection } from "@/modules/authentication/presentation/components/DeleteAccountSection";
 import { useCommunity } from "@/modules/community/presentation/hooks/useCommunity";
 import { describeAccessibilityProfiles } from "@/modules/navigation/domain/models/AccessibilityProfile";
 import { getAccessibilityNeedsIcon } from "@/modules/navigation/presentation/accessibilityProfileIcons";
@@ -211,7 +212,7 @@ export function ProfileScreen(): React.JSX.Element {
           >
             Cerrar sesión en todos los dispositivos
           </Button>
-          
+          <DeleteAccountSection />
         </>
       )}
       
