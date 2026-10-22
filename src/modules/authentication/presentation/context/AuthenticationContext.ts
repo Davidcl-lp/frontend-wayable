@@ -3,6 +3,7 @@
 import { createContext } from "react";
 import {
   AccessibilityNeedsChoice,
+  DeleteAccountRequest,
   LoginRequest,
   NewPasswordRequest,
   PasswordResetRequest,
@@ -37,6 +38,7 @@ export interface AuthenticationContextValue {
   updateAccessibilityProfiles(choice: AccessibilityNeedsChoice): Promise<void>;
   requestPasswordReset(request: PasswordResetRequest): Promise<void>;
   setNewPassword(request: NewPasswordRequest): Promise<void>;
+  deleteAccount(request: DeleteAccountRequest): Promise<void>;
   clearError(): void;
 }
 

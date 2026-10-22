@@ -25,3 +25,7 @@ export interface NewPasswordRequest {
   readonly token: string;
   readonly password: string;
 }
+
+export interface DeleteAccountRequest {
+  readonly password: string;
+}

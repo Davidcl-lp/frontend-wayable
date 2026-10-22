@@ -1,5 +1,6 @@
 import {
   AccessibilityNeedsChoice,
+  DeleteAccountRequest,
   LoginRequest,
   NewPasswordRequest,
   PasswordResetRequest,
@@ -20,4 +21,5 @@ export interface AuthenticationRepository {
   ): Promise<AuthenticatedUser>;
   requestPasswordReset(request: PasswordResetRequest): Promise<void>;
   setNewPassword(request: NewPasswordRequest): Promise<void>;
+  deleteAccount(accessToken: string, request: DeleteAccountRequest): Promise<void>;
 }
