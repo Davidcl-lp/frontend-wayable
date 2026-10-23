@@ -1,4 +1,4 @@
-
+import { VoicePreference } from "@/modules/assistant/domain/models/AssistantVoice";
 import { AccessibilityProfileType } from "@/modules/navigation/domain/models/AccessibilityProfile";
 
 export const textSizes = ["standard", "large", "extra-large"] as const;
@@ -14,6 +14,10 @@ export interface UserPreferences {
   readonly textSize: TextSize;
   readonly contrast: ContrastMode;
   readonly hasCompletedWelcome: boolean;
+  readonly voiceAssistantConsent: boolean;
+  readonly voiceAssistantAutoStart: boolean;
+  readonly spokenGuidance: boolean;
+  readonly assistantVoice: VoicePreference;
 }
 
 export const defaultUserPreferences: UserPreferences = {
@@ -21,6 +25,10 @@ export const defaultUserPreferences: UserPreferences = {
   textSize: "standard",
   contrast: "standard",
   hasCompletedWelcome: false,
+  voiceAssistantConsent: false,
+  voiceAssistantAutoStart: false,
+  spokenGuidance: false,
+  assistantVoice: "marin",
 };
 
 export function isTextSize(value: unknown): value is TextSize {

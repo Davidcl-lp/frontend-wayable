@@ -1,4 +1,4 @@
-
+import { isVoicePreference } from "@/modules/assistant/domain/models/AssistantVoice";
 import { PreferencesRepository } from "../../application/repositories/PreferencesRepository";
 import { normalizeAccessibilityProfiles } from "@/modules/navigation/domain/models/AccessibilityProfile";
 import {
@@ -46,5 +46,9 @@ function parsePreferences(value: unknown): UserPreferences {
     textSize: isTextSize(record.textSize) ? record.textSize : "standard",
     contrast: isContrastMode(record.contrast) ? record.contrast : "standard",
     hasCompletedWelcome: record.hasCompletedWelcome === true,
+    voiceAssistantConsent: record.voiceAssistantConsent === true,
+    voiceAssistantAutoStart: record.voiceAssistantAutoStart === true,
+    spokenGuidance: record.spokenGuidance === true,
+    assistantVoice: isVoicePreference(record.assistantVoice) ? record.assistantVoice : "marin",
   };
 }
