@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AppScreen } from "@/shared/components/AppScreen";
+import { AssistantEntry } from "@/shared/components/AssistantEntry";
 import { Brand } from "@/shared/components/Brand";
 import { Button } from "@/shared/components/Button";
 import { PioMascot } from "@/shared/components/PioMascot";
@@ -21,7 +22,7 @@ export function WelcomeScreen(): React.JSX.Element {
     <AppScreen tone="inverse" contentClassName="welcome">
       <div className="welcome__top">
         <Brand tone="inverse" />
-        
+        <AssistantEntry variant="header" />
       </div>
       <div className="welcome__illustration welcome__illustration--pio">
         <PioMascot />

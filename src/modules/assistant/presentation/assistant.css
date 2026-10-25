@@ -1,0 +1,78 @@
+.assistant-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  background: rgb(255 255 255 / 96%);
+  padding: 1rem;
+}
+
+.assistant-overlay__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.assistant-stage {
+  flex: 1;
+  display: grid;
+  place-items: center;
+}
+
+.assistant-orb {
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-brand-100);
+  padding: 1.5rem;
+  cursor: pointer;
+}
+
+.assistant-transcript {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  overflow-y: auto;
+}
+
+.assistant-bubble {
+  border-radius: var(--radius-medium);
+  background: var(--color-surface-soft);
+  padding: 0.5rem 0.75rem;
+}
+
+.assistant-bubble--user {
+  align-self: flex-end;
+  background: var(--color-brand-50);
+}
+
+.assistant-bubble--error {
+  color: var(--color-danger-700);
+}
+
+.assistant-text-form {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.assistant-text-form__input {
+  flex: 1;
+}
+
+.assistant-dock {
+  position: fixed;
+  right: 1rem;
+  bottom: 5rem;
+  z-index: 40;
+  border-radius: var(--radius-medium);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-surface);
+  padding: 0.75rem;
+}
+
+.assistant-launcher,
+.assistant-entry {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
