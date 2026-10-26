@@ -113,7 +113,11 @@ export function PreferencesProvider({
       },
       resetWelcomeForThisVisit: (): void => setWelcomeSeen(false),
       setVoiceAssistantConsent: (voiceAssistantConsent: boolean): void =>
-        updatePreferences({ voiceAssistantConsent }),
+        updatePreferences(
+          voiceAssistantConsent
+            ? { voiceAssistantConsent }
+            : { voiceAssistantConsent, voiceAssistantAutoStart: false },
+        ),
       setVoiceAssistantAutoStart: (voiceAssistantAutoStart: boolean): void =>
         updatePreferences({ voiceAssistantAutoStart }),
       setSpokenGuidance: (spokenGuidance: boolean): void => updatePreferences({ spokenGuidance }),
