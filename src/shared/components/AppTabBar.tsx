@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { ReactNode } from "react";
 import { FiList, FiMap, FiUser, FiUsers } from "react-icons/fi";
 import { joinClassNames } from "../utils/joinClassNames";
+import { AssistantEntry } from "./AssistantEntry";
 import { Brand } from "./Brand";
 
 interface AppTab {
@@ -43,7 +44,7 @@ export function AppTabBar(): React.JSX.Element {
       <ul className="app-tab-bar__list">
         {appTabs.slice(0, 2).map((tab: AppTab): React.JSX.Element => renderTab(tab, pathname))}
                 <li className="app-tab-bar__assistant">
-          
+          <AssistantEntry variant="tab" />
         </li>
         {appTabs.slice(2).map((tab: AppTab): React.JSX.Element => renderTab(tab, pathname))}
       </ul>

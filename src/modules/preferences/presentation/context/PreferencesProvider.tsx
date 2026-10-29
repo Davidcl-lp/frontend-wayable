@@ -7,6 +7,7 @@ import {
   useMemo,
   useSyncExternalStore,
 } from "react";
+import { VoicePreference } from "@/modules/assistant/domain/models/AssistantVoice";
 import { AccessibilityProfileType } from "@/modules/navigation/domain/models/AccessibilityProfile";
 import { createPreferencesDependencies } from "../../composition/createPreferencesDependencies";
 import {
@@ -25,6 +26,10 @@ export interface PreferencesContextValue {
   readonly hasSeenWelcomeThisVisit: boolean;
   completeWelcome(): void;
   resetWelcomeForThisVisit(): void;
+  setVoiceAssistantConsent(consent: boolean): void;
+  setVoiceAssistantAutoStart(autoStart: boolean): void;
+  setSpokenGuidance(spokenGuidance: boolean): void;
+  setAssistantVoice(voice: VoicePreference): void;
 }
 
 export const PreferencesContext = createContext<PreferencesContextValue | undefined>(
@@ -107,6 +112,16 @@ export function PreferencesProvider({
         updatePreferences({ hasCompletedWelcome: true });
       },
       resetWelcomeForThisVisit: (): void => setWelcomeSeen(false),
+      setVoiceAssistantConsent: (voiceAssistantConsent: boolean): void =>
+        updatePreferences(
+          voiceAssistantConsent
+            ? { voiceAssistantConsent }
+            : { voiceAssistantConsent, voiceAssistantAutoStart: false },
+        ),
+      setVoiceAssistantAutoStart: (voiceAssistantAutoStart: boolean): void =>
+        updatePreferences({ voiceAssistantAutoStart }),
+      setSpokenGuidance: (spokenGuidance: boolean): void => updatePreferences({ spokenGuidance }),
+      setAssistantVoice: (assistantVoice: VoicePreference): void => updatePreferences({ assistantVoice }),
     }),
     [hasSeenWelcomeThisVisit, isLoaded, preferences],
   );

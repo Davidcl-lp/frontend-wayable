@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { AssistantEntry } from "@/shared/components/AssistantEntry";
 import { FiAlertTriangle, FiClock, FiMapPin, FiNavigation, FiX } from "react-icons/fi";
 import { Button } from "@/shared/components/Button";
 import { Card } from "@/shared/components/Card";
@@ -80,7 +81,7 @@ export function ActiveNavigationOverlay({
           <small>{locationMessage}</small>
         </div>
         <div className="active-navigation__actions">
-          
+          <AssistantEntry variant="inline" />
           <Button variant="secondary" leadingIcon={<FiX />} onClick={onStop}>
             Finalizar
           </Button>

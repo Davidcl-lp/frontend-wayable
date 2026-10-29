@@ -2,6 +2,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { FiAward, FiDownload, FiLogIn, FiLogOut, FiShield, FiSmartphone, FiUser } from "react-icons/fi";
+import { AssistantSettingsCard } from "@/modules/assistant/presentation/components/AssistantSettingsCard";
 import { useAuthentication } from "@/modules/authentication/presentation/hooks/useAuthentication";
 import { DeleteAccountSection } from "@/modules/authentication/presentation/components/DeleteAccountSection";
 import { useCommunity } from "@/modules/community/presentation/hooks/useCommunity";
@@ -14,6 +15,7 @@ import { AppScreen } from "@/shared/components/AppScreen";
 import { Brand } from "@/shared/components/Brand";
 import { Button, ButtonLink } from "@/shared/components/Button";
 import { Card } from "@/shared/components/Card";
+import { CheckboxField } from "@/shared/components/CheckboxField";
 import { ChoiceGroup, ChoiceOption } from "@/shared/components/ChoiceGroup";
 import { IconTile } from "@/shared/components/IconTile";
 import { LinkCard } from "@/shared/components/LinkCard";
@@ -38,7 +40,7 @@ const memberSinceFormatter = new Intl.DateTimeFormat("es-ES", { dateStyle: "long
 export function ProfileScreen(): React.JSX.Element {
   const authentication = useAuthentication();
   const community = useCommunity();
-  const { preferences, setTextSize, setContrast, resetWelcomeForThisVisit } = usePreferences();
+  const { preferences, setTextSize, setContrast, setSpokenGuidance, resetWelcomeForThisVisit } = usePreferences();
   const router = useRouter();
   const { preferredProfiles } = useNavigationSession();
   const installPrompt = useInstallPrompt();
@@ -97,7 +99,17 @@ export function ProfileScreen(): React.JSX.Element {
           onChange={setContrast}
         />
       </Card>
-      
+      <Card className="settings-card">
+        <CheckboxField
+          label="Leer en voz alta las indicaciones durante la navegación"
+          checked={preferences.spokenGuidance}
+          onChange={(event): void => setSpokenGuidance(event.currentTarget.checked)}
+        />
+        <p className="ui-field__hint">
+          Usa la voz de tu móvil: giros, cruces, si te sales de la ruta y la llegada. No se envía nada a internet.
+        </p>
+      </Card>
+      <AssistantSettingsCard />
       <Card className="settings-card">
         <ListItem
           leading={<IconTile icon={<FiSmartphone />} />}
