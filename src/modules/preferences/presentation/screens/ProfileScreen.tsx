@@ -5,6 +5,7 @@ import { FiAward, FiDownload, FiLogIn, FiLogOut, FiShield, FiSmartphone, FiUser 
 import { AssistantSettingsCard } from "@/modules/assistant/presentation/components/AssistantSettingsCard";
 import { useAuthentication } from "@/modules/authentication/presentation/hooks/useAuthentication";
 import { DeleteAccountSection } from "@/modules/authentication/presentation/components/DeleteAccountSection";
+import { LegalLinks } from "@/shared/components/LegalLinks";
 import { useCommunity } from "@/modules/community/presentation/hooks/useCommunity";
 import { describeAccessibilityProfiles } from "@/modules/navigation/domain/models/AccessibilityProfile";
 import { getAccessibilityNeedsIcon } from "@/modules/navigation/presentation/accessibilityProfileIcons";
@@ -227,7 +228,7 @@ export function ProfileScreen(): React.JSX.Element {
           <DeleteAccountSection />
         </>
       )}
-      
+      <LegalLinks />
     </AppScreen>
   );
 }
