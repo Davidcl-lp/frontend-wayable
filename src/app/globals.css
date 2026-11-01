@@ -2940,6 +2940,67 @@ a {
   text-underline-offset: 3px;
 }
 
+.route-illustration {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.route-illustration__ground {
+  fill: var(--color-surface-soft);
+}
+
+.route-illustration__water {
+  fill: var(--color-water);
+}
+
+.route-illustration__park {
+  fill: var(--color-park);
+}
+
+.route-illustration__street-edge,
+.route-illustration__street,
+.route-illustration__route {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.route-illustration__street-edge {
+  stroke: var(--color-border);
+  stroke-width: 16;
+}
+
+.route-illustration__street {
+  stroke: var(--color-surface);
+  stroke-width: 13;
+}
+
+.route-illustration__route {
+  stroke: var(--color-brand-600);
+  stroke-width: 6;
+}
+
+.route-illustration__origin,
+.route-illustration__destination {
+  stroke: var(--color-surface);
+  stroke-width: 3;
+}
+
+.route-illustration__origin {
+  fill: var(--color-sky-500);
+}
+
+.route-illustration__destination {
+  fill: var(--color-brand-600);
+}
+
+.route-illustration__obstacle {
+  fill: var(--color-warning-50);
+  stroke: var(--color-warning-700);
+  stroke-width: 2;
+}
+
 .auth-form {
   display: grid;
   gap: 1rem;

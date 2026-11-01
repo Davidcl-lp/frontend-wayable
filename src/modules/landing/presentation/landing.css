@@ -1,0 +1,46 @@
+.home-entry__landing {
+  min-height: 100vh;
+  background: var(--color-surface);
+}
+
+.landing {
+  color: var(--color-text);
+}
+
+.landing-header,
+.landing-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 2rem;
+}
+
+.landing-hero,
+.landing-section {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 3rem 2rem;
+}
+
+.landing-title {
+  font-size: 2.5rem;
+}
+
+.landing-grid,
+.landing-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1.5rem;
+}
+
+.landing-cta {
+  display: flex;
+  gap: 1rem;
+}
+
+.landing-device {
+  max-width: 20rem;
+  border-radius: var(--radius-large);
+  box-shadow: var(--shadow-surface);
+  overflow: hidden;
+}
