@@ -7,7 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: "Wayable",
     description: "Rutas urbanas adaptadas a tus necesidades de accesibilidad.",
     lang: "es",
-    start_url: "/",
+    start_url: "/explorar",
     scope: "/",
     display: "standalone",
     background_color: "#f4f8f6",
