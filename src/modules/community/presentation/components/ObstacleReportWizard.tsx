@@ -12,7 +12,10 @@ import {
   FiInfo,
   FiMapPin,
 } from "react-icons/fi";
+import { SearchPlacesService } from "@/modules/navigation/application/services/SearchPlacesService";
 import { GeoCoordinate } from "@/modules/navigation/domain/models/GeoCoordinate";
+import { MapLocation } from "@/modules/navigation/domain/models/MapLocation";
+import { MapPlaceSearch } from "@/modules/navigation/presentation/components/MapPlaceSearch";
 import { AppHeader } from "@/shared/components/AppHeader";
 import { AppScreen } from "@/shared/components/AppScreen";
 import { Badge } from "@/shared/components/Badge";
@@ -73,6 +76,7 @@ const lastStep = reportStepTitles.length - 1;
 export interface ObstacleReportWizardProps {
   readonly isSubmitting: boolean;
   readonly errorMessage: string | null;
+  readonly searchPlacesService: SearchPlacesService;
   findLocationCandidates(coordinate: GeoCoordinate): Promise<readonly ObstacleLocationCandidate[]>;
   createObstacle(request: CreatePhysicalObstacleRequest, image: File | null): Promise<PhysicalObstacle>;
   onClose(): void;
@@ -186,7 +190,15 @@ export function ObstacleReportWizard(props: ObstacleReportWizardProps): React.JS
         />
         <div className="report-location__top">
           {header}
-          
+          {!isChoosingPath && (
+            <MapPlaceSearch
+              id="report-place-search"
+              label="Buscar calle o lugar"
+              className="report-location__search"
+              searchPlacesService={props.searchPlacesService}
+              onLocationSelect={(location: MapLocation): void => moveCrosshair(location.coordinate)}
+            />
+          )}
         </div>
 
         <div className="report-location__bottom">

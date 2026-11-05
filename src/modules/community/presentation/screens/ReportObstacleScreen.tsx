@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { FiLogIn } from "react-icons/fi";
 import { useAuthentication } from "@/modules/authentication/presentation/hooks/useAuthentication";
+import { useNavigationSession } from "@/modules/navigation/presentation/hooks/useNavigationSession";
 import { AppHeader } from "@/shared/components/AppHeader";
 import { AppScreen } from "@/shared/components/AppScreen";
 import { ButtonLink } from "@/shared/components/Button";
@@ -15,6 +16,7 @@ export function ReportObstacleScreen(): React.JSX.Element {
   const router = useRouter();
   const authentication = useAuthentication();
   const community = useCommunity();
+  const { dependencies } = useNavigationSession();
   const { clearError } = community;
 
   useEffect((): void => clearError(), [clearError]);
@@ -55,6 +57,7 @@ export function ReportObstacleScreen(): React.JSX.Element {
     <ObstacleReportWizard
       isSubmitting={community.isLoading}
       errorMessage={community.errorMessage}
+      searchPlacesService={dependencies.searchPlacesService}
       findLocationCandidates={community.findLocationCandidates}
       createObstacle={community.createObstacle}
       onClose={(): void => router.push("/comunidad")}
