@@ -1,13 +1,18 @@
+const kilometreFormatter = new Intl.NumberFormat("es-ES", {
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+});
+
 export function formatDistance(distanceMeters: number): string {
   if (distanceMeters < 1_000) {
     return `${Math.round(distanceMeters)} m`;
   }
 
-  return `${(distanceMeters / 1_000).toFixed(1)} km`;
+  return `${kilometreFormatter.format(distanceMeters / 1_000)} km`;
 }
 
 export function formatWalkingDuration(distanceMeters: number): string {
-  return `${Math.max(1, Math.round((distanceMeters / 4_500) * 60))} min`;
+  return formatMinutes(Math.max(1, Math.round(distanceMeters / 65)));
 }
 
 export function formatDuration(estimatedDurationSeconds: number): string {

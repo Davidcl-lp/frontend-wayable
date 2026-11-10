@@ -1,12 +1,13 @@
 import {
+  AccessibilityNeedsChoice,
+  DeleteAccountRequest,
   LoginRequest,
+  NewPasswordRequest,
+  PasswordResetRequest,
   RegisterAccountRequest,
 } from "../../application/contracts/AuthenticationRequests";
 import { AuthenticationRepository } from "../../application/repositories/AuthenticationRepository";
-import {
-  AuthenticatedUser,
-  UserAccessibilityProfile,
-} from "../../domain/models/AuthenticatedUser";
+import { AuthenticatedUser } from "../../domain/models/AuthenticatedUser";
 import { AuthenticationSession } from "../../domain/models/AuthenticationSession";
 import { AuthenticationRequestError } from "./AuthenticationRequestError";
 import { AuthenticationResponseParser } from "./AuthenticationResponseParser";
@@ -65,14 +66,39 @@ export class HttpAuthenticationRepository implements AuthenticationRepository {
     });
   }
 
-  public async updateAccessibilityProfile(
+  public async requestPasswordReset(request: PasswordResetRequest): Promise<void> {
+    await this.requestEmpty("/api/auth/password-reset", {
+      method: "POST",
+      body: JSON.stringify(request),
+    });
+  }
+
+  public async setNewPassword(request: NewPasswordRequest): Promise<void> {
+    await this.requestEmpty("/api/auth/password-reset/confirm", {
+      method: "POST",
+      body: JSON.stringify(request),
+    });
+  }
+
+  public async deleteAccount(
     accessToken: string,
-    accessibilityProfile: UserAccessibilityProfile | null,
+    request: DeleteAccountRequest,
+  ): Promise<void> {
+    await this.requestEmpty("/api/auth/me", {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${accessToken}` },
+      body: JSON.stringify(request),
+    });
+  }
+
+  public async updateAccessibilityProfiles(
+    accessToken: string,
+    choice: AccessibilityNeedsChoice,
   ): Promise<AuthenticatedUser> {
-    const response = await this.send("/api/auth/me/accessibility-profile", {
+    const response = await this.send("/api/auth/me/accessibility-profiles", {
       method: "PUT",
       headers: { Authorization: `Bearer ${accessToken}` },
-      body: JSON.stringify({ accessibilityProfile }),
+      body: JSON.stringify(choice),
     });
     const responseBody: unknown = await response.json().catch((): null => null);
     if (!response.ok) {

@@ -2,13 +2,14 @@
 
 import { createContext } from "react";
 import {
+  AccessibilityNeedsChoice,
+  DeleteAccountRequest,
   LoginRequest,
+  NewPasswordRequest,
+  PasswordResetRequest,
   RegisterAccountRequest,
 } from "../../application/contracts/AuthenticationRequests";
-import {
-  AuthenticatedUser,
-  UserAccessibilityProfile,
-} from "../../domain/models/AuthenticatedUser";
+import { AuthenticatedUser } from "../../domain/models/AuthenticatedUser";
 
 export type AuthenticationStatus =
   | "restoring"
@@ -19,7 +20,10 @@ export type AuthenticationAction =
   | "login"
   | "logout"
   | "logout-all"
-  | "update-needs";
+  | "update-needs"
+  | "delete-account"
+  | "request-password-reset"
+  | "set-new-password";
 
 export interface AuthenticationContextValue {
   readonly status: AuthenticationStatus;
@@ -31,7 +35,10 @@ export interface AuthenticationContextValue {
   login(request: LoginRequest): Promise<void>;
   logout(): Promise<void>;
   logoutAll(): Promise<void>;
-  updateAccessibilityProfile(accessibilityProfile: UserAccessibilityProfile | null): Promise<void>;
+  updateAccessibilityProfiles(choice: AccessibilityNeedsChoice): Promise<void>;
+  requestPasswordReset(request: PasswordResetRequest): Promise<void>;
+  setNewPassword(request: NewPasswordRequest): Promise<void>;
+  deleteAccount(request: DeleteAccountRequest): Promise<void>;
   clearError(): void;
 }
 

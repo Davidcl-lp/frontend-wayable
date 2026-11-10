@@ -2,6 +2,12 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  images: {
+    remotePatterns: [
+      new URL("https://upload.wikimedia.org/wikipedia/commons/**"),
+      new URL("https://thumb.wikimedia.org/wikipedia/commons/**"),
+    ],
+  },
   async headers() {
     return [
       {

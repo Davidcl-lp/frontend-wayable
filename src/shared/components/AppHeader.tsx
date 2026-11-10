@@ -2,6 +2,7 @@ import { LinkProps } from "next/link";
 import { ReactNode } from "react";
 import { FiArrowLeft, FiX } from "react-icons/fi";
 import { joinClassNames } from "../utils/joinClassNames";
+import { AssistantEntry } from "./AssistantEntry";
 import { ButtonLink } from "./Button";
 import { IconButton } from "./IconButton";
 import { ScreenHeader } from "./ScreenHeader";
@@ -54,7 +55,12 @@ export function AppHeader({
       title={title}
       titleId={titleId}
       subtitle={subtitle}
-      trailing={<span className="app-header__trailing">{trailing}</span>}
+      trailing={
+        <span className="app-header__trailing">
+          {trailing}
+          <AssistantEntry variant="header" />
+        </span>
+      }
     >
       {children}
     </ScreenHeader>

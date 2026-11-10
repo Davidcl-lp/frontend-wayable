@@ -18,4 +18,5 @@ export const routeWarningLabels: Readonly<Record<AccessibilityWarningCode, strin
   uncertain_barrier: "Puede haber una barrera con paso limitado.",
   complex_turn: "La ruta incluye algún giro complejo.",
   complex_environment: "La ruta puede atravesar un entorno complejo.",
+  community_obstacle_reported: "Un obstáculo comunitario ha influido en esta ruta.",
 };

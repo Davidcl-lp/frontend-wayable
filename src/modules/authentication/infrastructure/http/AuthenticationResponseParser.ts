@@ -53,25 +53,33 @@ export class AuthenticationResponseParser {
       id: this.requireString(userData.id, "user.id"),
       email: this.requireString(userData.email, "user.email"),
       displayName: this.requireString(userData.displayName, "user.displayName"),
-      accessibilityProfile: this.requireAccessibilityProfile(
-        userData.accessibilityProfile,
+      accessibilityProfiles: this.requireAccessibilityProfiles(
+        userData.accessibilityProfiles,
       ),
+      healthDataConsentGrantedAt:
+        userData.healthDataConsentGrantedAt === null ||
+        userData.healthDataConsentGrantedAt === undefined
+          ? null
+          : this.requireDate(
+            userData.healthDataConsentGrantedAt,
+            "user.healthDataConsentGrantedAt",
+          ),
       createdAt: this.requireDate(userData.createdAt, "user.createdAt"),
     });
   }
 
-  private requireAccessibilityProfile(value: unknown): UserAccessibilityProfile | null {
-    if (value === null || value === undefined) {
-      return null;
+  private requireAccessibilityProfiles(value: unknown): UserAccessibilityProfile[] {
+    if (
+      !Array.isArray(value) ||
+      !value.every((profile: unknown): boolean =>
+        userAccessibilityProfiles.some(
+          (knownProfile: UserAccessibilityProfile): boolean => knownProfile === profile,
+        ),
+      )
+    ) {
+      throw new Error("Invalid user.accessibilityProfiles.");
     }
 
-    const profile = userAccessibilityProfiles.find(
-      (knownProfile: UserAccessibilityProfile): boolean => knownProfile === value,
-    );
-    if (profile === undefined) {
-      throw new Error("Invalid user.accessibilityProfile.");
-    }
-
-    return profile;
+    return value as UserAccessibilityProfile[];
   }
 }

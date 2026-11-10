@@ -8,14 +8,17 @@ import {
   useState,
 } from "react";
 import {
+  AccessibilityNeedsChoice,
+  DeleteAccountRequest,
   LoginRequest,
+  NewPasswordRequest,
+  PasswordResetRequest,
   RegisterAccountRequest,
 } from "../../application/contracts/AuthenticationRequests";
 import {
   AuthenticationDependencies,
   createAuthenticationDependencies,
 } from "../../composition/createAuthenticationDependencies";
-import { UserAccessibilityProfile } from "../../domain/models/AuthenticatedUser";
 import { AuthenticationSession } from "../../domain/models/AuthenticationSession";
 import { AuthenticationRequestError } from "../../infrastructure/http/AuthenticationRequestError";
 import {
@@ -27,6 +30,8 @@ import {
 
 const dependencies: AuthenticationDependencies =
   createAuthenticationDependencies();
+const refreshAdvanceMilliseconds = 60_000;
+const minimumRefreshDelayMilliseconds = 1_000;
 
 export interface AuthenticationProviderProps {
   readonly children: ReactNode;
@@ -35,22 +40,25 @@ export interface AuthenticationProviderProps {
 function getErrorMessage(error: unknown): string {
   if (error instanceof AuthenticationRequestError) {
     if (error.statusCode === 401) {
-      return "Email o contraseña incorrectos";
+      return "El correo o la contraseña no son correctos.";
     }
     if (error.statusCode === 409) {
-      return "Ya hay una cuenta con ese email";
+      return "Ya existe una cuenta con ese correo electrónico.";
+    }
+    if (error.statusCode === 422) {
+      return "Para guardar tus necesidades en la cuenta tienes que dar tu consentimiento explícito.";
     }
     if (error.statusCode === 429) {
-      return "Demasiados intentos, espera un poco";
+      return "Has realizado demasiados intentos. Espera un momento y vuelve a probar.";
     }
     if (error.statusCode === 400) {
-      return "Revisa los datos";
+      return "Revisa los datos introducidos e inténtalo de nuevo.";
     }
 
     return error.message;
   }
 
-  return "No se pudo conectar con el servidor";
+  return "No se pudo conectar con el servicio de autenticación.";
 }
 
 export function AuthenticationProvider({
@@ -93,6 +101,27 @@ export function AuthenticationProvider({
       isMounted = false;
     };
   }, [acceptSession, clearSession]);
+
+  useEffect((): (() => void) | undefined => {
+    if (session === null) {
+      return undefined;
+    }
+
+    const refreshDelay = Math.max(
+      session.accessTokenExpiresAt.getTime() -
+        Date.now() -
+        refreshAdvanceMilliseconds,
+      minimumRefreshDelayMilliseconds,
+    );
+    const timeoutId = window.setTimeout((): void => {
+      void dependencies.restoreSessionService
+        .execute()
+        .then(acceptSession)
+        .catch(clearSession);
+    }, refreshDelay);
+
+    return (): void => window.clearTimeout(timeoutId);
+  }, [acceptSession, clearSession, session]);
 
   const register = useCallback(
     async (request: RegisterAccountRequest): Promise<void> => {
@@ -159,8 +188,8 @@ export function AuthenticationProvider({
     }
   }, [clearSession, session]);
 
-  const updateAccessibilityProfile = useCallback(
-    async (accessibilityProfile: UserAccessibilityProfile | null): Promise<void> => {
+  const updateAccessibilityProfiles = useCallback(
+    async (choice: AccessibilityNeedsChoice): Promise<void> => {
       if (session === null) {
         throw new Error("Inicia sesión para guardar tus necesidades en tu cuenta.");
       }
@@ -168,9 +197,9 @@ export function AuthenticationProvider({
       setPendingAction("update-needs");
       setErrorMessage(null);
       try {
-        const user = await dependencies.updateAccessibilityProfileService.execute(
+        const user = await dependencies.updateAccessibilityProfilesService.execute(
           session.accessToken,
-          accessibilityProfile,
+          choice,
         );
         setSession((current: AuthenticationSession | null): AuthenticationSession | null =>
           current === null
@@ -191,6 +220,68 @@ export function AuthenticationProvider({
     [session],
   );
 
+  const deleteAccount = useCallback(
+    async (request: DeleteAccountRequest): Promise<void> => {
+      if (session === null) {
+        throw new Error("Inicia sesión para eliminar tu cuenta.");
+      }
+
+      setPendingAction("delete-account");
+      setErrorMessage(null);
+      try {
+        await dependencies.deleteAccountService.execute(session.accessToken, request);
+        clearSession();
+      } catch (error: unknown) {
+        setErrorMessage(
+          error instanceof AuthenticationRequestError && error.statusCode === 401
+            ? "La contraseña no es correcta."
+            : getErrorMessage(error),
+        );
+        throw error;
+      } finally {
+        setPendingAction(null);
+      }
+    },
+    [clearSession, session],
+  );
+
+  const requestPasswordReset = useCallback(
+    async (request: PasswordResetRequest): Promise<void> => {
+      setPendingAction("request-password-reset");
+      setErrorMessage(null);
+      try {
+        await dependencies.requestPasswordResetService.execute(request);
+      } catch (error: unknown) {
+        setErrorMessage(getErrorMessage(error));
+        throw error;
+      } finally {
+        setPendingAction(null);
+      }
+    },
+    [],
+  );
+
+  const setNewPassword = useCallback(
+    async (request: NewPasswordRequest): Promise<void> => {
+      setPendingAction("set-new-password");
+      setErrorMessage(null);
+      try {
+        await dependencies.setNewPasswordService.execute(request);
+        clearSession();
+      } catch (error: unknown) {
+        setErrorMessage(
+          error instanceof AuthenticationRequestError && error.statusCode === 400
+            ? "El enlace no es válido, ya se ha usado o ha caducado. Pide uno nuevo."
+            : getErrorMessage(error),
+        );
+        throw error;
+      } finally {
+        setPendingAction(null);
+      }
+    },
+    [clearSession],
+  );
+
   const clearError = useCallback((): void => setErrorMessage(null), []);
 
   const contextValue = useMemo<AuthenticationContextValue>(
@@ -204,20 +295,26 @@ export function AuthenticationProvider({
       login,
       logout,
       logoutAll,
-      updateAccessibilityProfile,
+      updateAccessibilityProfiles,
+      deleteAccount,
+      requestPasswordReset,
+      setNewPassword,
       clearError,
     }),
     [
       clearError,
+      deleteAccount,
       errorMessage,
       login,
       logout,
       logoutAll,
       pendingAction,
       register,
+      requestPasswordReset,
       session,
+      setNewPassword,
       status,
-      updateAccessibilityProfile,
+      updateAccessibilityProfiles,
     ],
   );
 

@@ -1,162 +1,145 @@
 "use client";
 
-import { useState } from "react";
-import { FiLogIn, FiUser } from "react-icons/fi";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { FiCrosshair, FiNavigation } from "react-icons/fi";
+import { TbRoute } from "react-icons/tb";
 import { useAuthentication } from "@/modules/authentication/presentation/hooks/useAuthentication";
+import { usePreferences } from "@/modules/preferences/presentation/hooks/usePreferences";
 import { AppScreen } from "@/shared/components/AppScreen";
 import { Brand } from "@/shared/components/Brand";
 import { ButtonLink } from "@/shared/components/Button";
+import { IconButton } from "@/shared/components/IconButton";
 import { LinkCard } from "@/shared/components/LinkCard";
 import { Notice } from "@/shared/components/Notice";
 import { PageIntro } from "@/shared/components/PageIntro";
-import { createNavigationDependencies } from "../../composition/createNavigationDependencies";
-import {
-  accessibilityProfileOptions,
-  AccessibilityProfileOption,
-  AccessibilityProfileType,
-  getAccessibilityProfileOption,
-} from "../../domain/models/AccessibilityProfile";
-import { GeoCoordinate } from "../../domain/models/GeoCoordinate";
-import { AccessibilityWarningCode, RoutePath } from "../../domain/models/RoutePath";
-import { accessibilityProfileIcons } from "../accessibilityProfileIcons";
+import { describeAccessibilityProfiles } from "../../domain/models/AccessibilityProfile";
+import { MapLocation } from "../../domain/models/MapLocation";
+import { MapPlaceSearch } from "../components/MapPlaceSearch";
+import { getAccessibilityNeedsIcon } from "../accessibilityProfileIcons";
 import { LazyNavigationMap } from "../components/LazyNavigationMap";
-import { routeWarningLabels } from "../routeWarningLabels";
-import { formatDistance, formatDuration } from "../utils/formatRouteMetrics";
-
-const dependencies = createNavigationDependencies();
+import { MapFocusRequest } from "../components/NavigationMap";
+import { useNavigationSession } from "../hooks/useNavigationSession";
 
 export function ExploreScreen(): React.JSX.Element {
+  const router = useRouter();
   const authentication = useAuthentication();
-  const [origin, setOrigin] = useState<GeoCoordinate | null>(null);
-  const [destination, setDestination] = useState<GeoCoordinate | null>(null);
-  const [routePath, setRoutePath] = useState<RoutePath | null>(null);
-  const [isPlanning, setIsPlanning] = useState(false);
-  const [routeError, setRouteError] = useState<string | null>(null);
-  const [chosenProfile, setChosenProfile] = useState<AccessibilityProfileType>("wheelchair");
-  const accountProfile = authentication.user?.accessibilityProfile ?? null;
-  const accessibilityProfile = accountProfile ?? chosenProfile;
-  const isChoosingOrigin = origin === null || destination !== null;
+  const { isLoaded, hasSeenWelcomeThisVisit } = usePreferences();
+  const { controller, dependencies, preferredProfiles } = useNavigationSession();
+  const [focusRequest, setFocusRequest] = useState<MapFocusRequest | null>(null);
+  const [isLocating, setIsLocating] = useState(false);
+  const [locationError, setLocationError] = useState<string | null>(null);
+  const hasPlannedRoute =
+    controller.routePath !== null && controller.origin !== null && controller.destination !== null;
 
-  async function handleMapClick(coordinate: GeoCoordinate): Promise<void> {
-    if (isPlanning) return;
-    setRouteError(null);
-    if (isChoosingOrigin) {
-      setOrigin(coordinate);
-      setDestination(null);
-      setRoutePath(null);
-      return;
+  useEffect((): void => {
+    if (isLoaded && authentication.status === "unauthenticated" && !hasSeenWelcomeThisVisit) {
+      router.replace("/bienvenida");
     }
+  }, [authentication.status, hasSeenWelcomeThisVisit, isLoaded, router]);
 
-    setDestination(coordinate);
-    setIsPlanning(true);
+  async function centerOnCurrentLocation(): Promise<void> {
+    setIsLocating(true);
+    setLocationError(null);
     try {
-      const plannedRoute = await dependencies.planRouteService.execute({
-        origin,
-        destination: coordinate,
-        accessibilityProfile,
-      });
-      if (plannedRoute.isEmpty) {
-        setRouteError("No se encontró ruta");
-      } else {
-        setRoutePath(plannedRoute);
-      }
+      const location = await dependencies.getCurrentLocationService.execute();
+      setFocusRequest({ coordinate: location.coordinate, zoom: 16 });
     } catch (error: unknown) {
-      console.log(error);
-      setRouteError("Error al pedir la ruta");
+      setLocationError(
+        error instanceof Error ? error.message : "No pudimos obtener tu ubicación.",
+      );
     } finally {
-      setIsPlanning(false);
+      setIsLocating(false);
     }
   }
 
   return (
     <AppScreen
+      showTabs
       className="explore-screen"
       header={
-        <header className="app-brand-header app-brand-header--with-account">
+        <header className="app-brand-header">
           <Brand />
-          {authentication.user !== null ? (
-            <ButtonLink href="/perfil" variant="ghost" size="small" leadingIcon={<FiUser />}>
-              Perfil
-            </ButtonLink>
-          ) : (
-            <ButtonLink href="/login" variant="ghost" size="small" leadingIcon={<FiLogIn />}>
-              Entrar
-            </ButtonLink>
-          )}
         </header>
       }
       contentClassName="explore"
     >
-      <div className="explore__panel">
+            <div className="explore__panel">
         <PageIntro
-          eyebrow={authentication.user === null ? "Islas Canarias · Beta" : `Hola, ${authentication.user.displayName}`}
+          eyebrow="Islas Canarias · Beta"
           title="¿A dónde vamos hoy?"
           description="Un camino que se adapte a ti."
         />
 
+        <MapPlaceSearch
+          id="explore-place-search"
+          label="Busca un sitio o una dirección"
+          className="explore__place-search"
+          searchPlacesService={dependencies.searchPlacesService}
+          onLocationSelect={(location: MapLocation): void => {
+            if (location.placeId !== undefined) {
+              router.push(`/lugar/${location.placeId}`);
+              return;
+            }
+            setFocusRequest({ coordinate: location.coordinate, zoom: 17 });
+          }}
+        />
+
         <div className="map-card map-card--explore">
           <LazyNavigationMap
-            origin={origin}
-            destination={destination}
-            routeCoordinates={routePath?.toTuples() ?? []}
-            onMapClick={(coordinate: GeoCoordinate): void => {
-              void handleMapClick(coordinate);
+            label="Mapa de tu zona"
+            origin={controller.origin}
+            destination={controller.destination}
+            routePath={controller.routePath}
+            focusRequest={focusRequest}
+            showZoomControl={false}
+          />
+          <IconButton
+            className="map-card__locate"
+            appearance="surface"
+            label="Centrar el mapa en mi ubicación"
+            icon={<FiCrosshair />}
+            isLoading={isLocating}
+            onClick={(): void => {
+              void centerOnCurrentLocation();
             }}
           />
-          <p className="map-card__caption" role="status">
-            {isPlanning
-              ? "Calculando ruta..."
-              : `Toca el mapa para elegir el ${isChoosingOrigin ? "origen" : "destino"}`}
-          </p>
         </div>
-
-        {routeError && <Notice tone="danger" role="alert">{routeError}</Notice>}
-
-        {routePath !== null && (
-          <Notice
-            tone={routePath.accessibility.warningCodes.length > 0 ? "warning" : "brand"}
-            title={`${formatDistance(routePath.distanceMeters)} · ${formatDuration(routePath.estimatedDurationSeconds)}`}
-            role="status"
-          >
-            <p>
-              Ruta para {getAccessibilityProfileOption(routePath.accessibility.profile).label.toLowerCase()}. Datos de accesibilidad conocidos: {Math.round(routePath.accessibility.dataCoverage * 100)} %
-            </p>
-            {routePath.accessibility.warningCodes.length > 0 && (
-              <ul>
-                {routePath.accessibility.warningCodes.map((warning: AccessibilityWarningCode) => (
-                  <li key={warning}>{routeWarningLabels[warning]}</li>
-                ))}
-              </ul>
-            )}
+        {locationError && (
+          <Notice tone="warning" title="Ubicación no disponible" role="status">
+            {locationError}
           </Notice>
         )}
 
-        {authentication.user !== null ? (
+        {hasPlannedRoute && (
           <LinkCard
-            href="/necesidades"
-            tone={accountProfile === null ? "warning" : "surface"}
-            icon={accessibilityProfileIcons[accessibilityProfile]}
-            title={
-              accountProfile === null
-                ? "Elige tus necesidades"
-                : `Tu perfil: ${getAccessibilityProfileOption(accountProfile).label.toLocaleLowerCase("es")}`
-            }
-            description={accountProfile === null ? "Así las rutas se adaptan a ti" : "Cambiar necesidades de accesibilidad"}
+            href="/recorrido"
+            tone="soft"
+            icon={<TbRoute />}
+            title="Continuar con tu recorrido"
+            description={`${controller.origin?.label ?? ""} → ${controller.destination?.label ?? ""}`}
           />
-        ) : (
-          <label className="ui-field">
-            <span className="ui-field__label">Ruta para</span>
-            <select
-              className="ui-field__input"
-              value={chosenProfile}
-              onChange={(event): void => setChosenProfile(event.target.value as AccessibilityProfileType)}
-            >
-              {accessibilityProfileOptions.map((option: AccessibilityProfileOption) => (
-                <option key={option.value} value={option.value}>{option.label}</option>
-              ))}
-            </select>
-          </label>
         )}
+
+        <LinkCard
+          href="/necesidades?volver=/explorar"
+          tone={preferredProfiles.length === 0 ? "warning" : "surface"}
+          icon={getAccessibilityNeedsIcon(preferredProfiles)}
+          title={
+            preferredProfiles.length === 0
+              ? "Elige tus necesidades"
+              : `Tu perfil: ${describeAccessibilityProfiles(preferredProfiles).toLocaleLowerCase("es")}`
+          }
+          description={
+            preferredProfiles.length === 0
+              ? "Así las rutas se adaptan a ti"
+              : "Cambiar necesidades de accesibilidad"
+          }
+        />
+
+        <ButtonLink href="/planificar" size="large" fullWidth leadingIcon={<FiNavigation />}>
+          Planificar una ruta
+        </ButtonLink>
       </div>
     </AppScreen>
   );

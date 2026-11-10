@@ -12,8 +12,8 @@ export interface BrandProps {
 export function Brand({
   compact = false,
   tone = "default",
-  href = "/",
-  destinationLabel = "ir al mapa",
+  href = "/explorar",
+  destinationLabel = "ir a Explorar",
 }: BrandProps): React.JSX.Element {
   return (
     <Link
