@@ -25,7 +25,7 @@ export function PlaceSuggestionsPopup({
 
   return (
     <>
-            <p className="sr-only" role="status">
+      <p className="sr-only" role="status">
         {foundCount > 0
           ? `${foundCount} ${foundCount === 1 ? "lugar encontrado" : "lugares encontrados"}. Usa las flechas arriba y abajo para recorrerlos.`
           : ""}

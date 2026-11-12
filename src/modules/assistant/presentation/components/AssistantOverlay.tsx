@@ -7,6 +7,11 @@ import { FiMap, FiMaximize2, FiSend, FiX } from "react-icons/fi";
 import { useNavigationSession } from "@/modules/navigation/presentation/hooks/useNavigationSession";
 import { Button } from "@/shared/components/Button";
 import { joinClassNames } from "@/shared/utils/joinClassNames";
+import {
+  AssistantInputMode,
+  assistantInputModeLabels,
+  assistantInputModes,
+} from "../../domain/models/AssistantInputMode";
 import { AssistantContextValue, AssistantStatus } from "../context/AssistantProvider";
 import { useAssistant } from "../hooks/useAssistant";
 import { AssistantOrb } from "./AssistantOrb";
@@ -26,6 +31,12 @@ function describeStatus(assistant: AssistantContextValue, status: ActiveStatus):
     case "connecting":
       return { title: "Conectando…", hint: "Un segundo y te escucho." };
     case "idle":
+      if (assistant.inputMode === "text") {
+        return { title: "Escríbeme", hint: "Escribe abajo. Si prefieres hablar, toca el círculo y dicta una pregunta." };
+      }
+      if (assistant.inputMode === "dictation") {
+        return { title: "Toca para hablar", hint: "Toca el círculo, di lo que necesitas y te respondo." };
+      }
       return { title: "Toca para hablar", hint: "El micrófono está parado. Toca el círculo y di lo que necesitas." };
     case "listening":
       if (!isLive) return { title: "Te escucho… toca para parar", hint: "Habla con normalidad. Sabré cuándo has terminado." };
@@ -59,6 +70,7 @@ export function AssistantOverlay(): React.JSX.Element | null {
   const [typedText, setTypedText] = useState("");
   const [layoutChoice, setLayoutChoice] = useState<{ readonly context: string; readonly layout: Layout } | null>(null);
   const mainActionRef = useRef<HTMLButtonElement>(null);
+  const textInputRef = useRef<HTMLInputElement>(null);
   const transcriptEndRef = useRef<HTMLDivElement>(null);
   const { status, transcript } = assistant;
   const isOpen = status !== "closed";
@@ -69,9 +81,12 @@ export function AssistantOverlay(): React.JSX.Element | null {
   const layout: Layout =
     layoutChoice?.context === layoutContext ? layoutChoice.layout : isOnMap ? "compact" : "full";
 
+  const isWriting = assistant.inputMode === "text";
   useEffect((): void => {
-    if (isOpen && !isConsent) mainActionRef.current?.focus({ preventScroll: true });
-  }, [isConsent, isOpen, layout]);
+    if (!isOpen || isConsent) return;
+    if (isWriting && layout === "full") textInputRef.current?.focus({ preventScroll: true });
+    else mainActionRef.current?.focus({ preventScroll: true });
+  }, [isConsent, isOpen, isWriting, layout]);
 
   useEffect((): void => {
     transcriptEndRef.current?.scrollIntoView({ block: "end", behavior: "smooth" });
@@ -234,6 +249,22 @@ export function AssistantOverlay(): React.JSX.Element | null {
           </div>
         </div>
 
+        <div className="assistant-modes" role="group" aria-label="Cómo quieres hablar con Pío">
+          {assistantInputModes.map(
+            (inputMode: AssistantInputMode): React.JSX.Element => (
+              <button
+                key={inputMode}
+                type="button"
+                className="assistant-mode"
+                aria-pressed={assistant.inputMode === inputMode}
+                onClick={(): void => assistant.setInputMode(inputMode)}
+              >
+                {assistantInputModeLabels[inputMode]}
+              </button>
+            ),
+          )}
+        </div>
+
         <div className="assistant-stage">
           <AssistantOrb
             ref={mainActionRef}
@@ -250,7 +281,7 @@ export function AssistantOverlay(): React.JSX.Element | null {
           </p>
         </div>
 
-                <div className="assistant-transcript">
+        <div className="assistant-transcript">
           {transcript.map(
             (entry): React.JSX.Element => (
               <p
@@ -277,10 +308,11 @@ export function AssistantOverlay(): React.JSX.Element | null {
             Escríbeme
           </label>
           <input
+            ref={textInputRef}
             id="assistant-text"
             className="assistant-text-form__input"
             value={typedText}
-            placeholder="O escríbeme aquí…"
+            placeholder={isWriting ? "Escribe tu mensaje…" : "O escríbeme aquí…"}
             autoComplete="off"
             enterKeyHint="send"
             onChange={(event): void => setTypedText(event.currentTarget.value)}

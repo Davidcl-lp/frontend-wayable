@@ -24,6 +24,7 @@ import { GuidanceState } from "@/modules/navigation/domain/services/NavigationGu
 import { createPlaceDependencies } from "@/modules/places/composition/createPlaceDependencies";
 import { isPlaceCategoryGroup, NearbyPlace } from "@/modules/places/domain/models/NearbyPlace";
 import { AccessibilityAnswer } from "@/modules/places/domain/models/PlaceDetails";
+import { isAssistantInputMode } from "@/modules/assistant/domain/models/AssistantInputMode";
 import { usePreferences } from "@/modules/preferences/presentation/hooks/usePreferences";
 import { isContrastMode, isTextSize } from "@/modules/preferences/domain/models/UserPreferences";
 import { AssistantToolExecutor } from "../../application/repositories/AssistantRepository";
@@ -407,6 +408,12 @@ export function useAssistantToolExecutor(): AssistantToolExecutor {
         if (isTextSize(args.text_size)) setTextSize(args.text_size);
         if (isContrastMode(args.contrast)) setContrast(args.contrast);
         return json({ textSize: args.text_size ?? "sin cambios", contrast: args.contrast ?? "sin cambios" });
+      },
+
+      async set_input_mode(args): Promise<ToolExecutionResult> {
+        if (!isAssistantInputMode(args.mode)) return failure("Modo no válido.");
+        latest.current.preferences.setAssistantInputMode(args.mode);
+        return json({ mode: args.mode, appliesAfterReply: true });
       },
 
       async end_conversation(): Promise<ToolExecutionResult> {

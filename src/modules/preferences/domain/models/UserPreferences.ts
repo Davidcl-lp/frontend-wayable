@@ -1,3 +1,4 @@
+import { AssistantInputMode } from "@/modules/assistant/domain/models/AssistantInputMode";
 import { VoicePreference } from "@/modules/assistant/domain/models/AssistantVoice";
 import { AccessibilityProfileType } from "@/modules/navigation/domain/models/AccessibilityProfile";
 
@@ -18,6 +19,7 @@ export interface UserPreferences {
   readonly voiceAssistantAutoStart: boolean;
   readonly spokenGuidance: boolean;
   readonly assistantVoice: VoicePreference;
+  readonly assistantInputMode: AssistantInputMode;
 }
 
 export const defaultUserPreferences: UserPreferences = {
@@ -29,6 +31,7 @@ export const defaultUserPreferences: UserPreferences = {
   voiceAssistantAutoStart: false,
   spokenGuidance: false,
   assistantVoice: "marin",
+  assistantInputMode: "live",
 };
 
 export function isTextSize(value: unknown): value is TextSize {

@@ -21,6 +21,7 @@ import {
 } from "../../application/repositories/RealtimeVoice";
 import { createAssistantDependencies } from "../../composition/createAssistantDependencies";
 import { ConversationMessage } from "../../domain/models/AssistantConversation";
+import { AssistantInputMode } from "../../domain/models/AssistantInputMode";
 import { AssistantVoice } from "../../domain/models/AssistantVoice";
 import { useAssistantToolExecutor } from "../hooks/useAssistantToolExecutor";
 import { useSpokenNavigation } from "../hooks/useSpokenNavigation";
@@ -58,6 +59,8 @@ export interface AssistantContextValue {
   readonly lastReply: string;
   readonly errorMessage: string | null;
   readonly canRecord: boolean;
+  readonly inputMode: AssistantInputMode;
+  setInputMode(inputMode: AssistantInputMode): void;
   open(): void;
   close(): void;
   acceptConsent(): void;
@@ -81,7 +84,7 @@ const maximumTranscriptEntries = 8;
 const silentLevels: AudioLevels = { input: 0, output: 0 };
 
 function speakWithin(synthesizer: { speak(text: string): Promise<void> }, text: string): Promise<void> {
-  const longestMilliseconds = 3_000 + text.length * 90;
+  const longestMilliseconds = 12_000 + text.length * 90;
   return Promise.race([
     synthesizer.speak(text),
     new Promise<void>((resolve: () => void): void => {
@@ -96,7 +99,7 @@ export interface AssistantProviderProps {
 
 export function AssistantProvider({ children }: AssistantProviderProps): React.JSX.Element {
   const dependencies = useMemo(() => createAssistantDependencies(), []);
-  const { preferences, isLoaded, setVoiceAssistantConsent } = usePreferences();
+  const { preferences, isLoaded, setVoiceAssistantConsent, setAssistantInputMode } = usePreferences();
   const tools = useAssistantToolExecutor();
   const { controller: navigation } = useNavigationSession();
   const { enableCompass, navigationMode } = navigation;
@@ -112,6 +115,12 @@ export function AssistantProvider({ children }: AssistantProviderProps): React.J
   const history = useRef<readonly ConversationMessage[]>([]);
   const operation = useRef<AbortController | null>(null);
   const statusRef = useRef<AssistantStatus>("closed");
+  const inputModeRef = useRef<AssistantInputMode>(preferences.assistantInputMode);
+  const savedInputModeRef = useRef<AssistantInputMode>(preferences.assistantInputMode);
+  useLayoutEffect((): void => {
+    savedInputModeRef.current = preferences.assistantInputMode;
+  }, [preferences.assistantInputMode]);
+  const applyChosenInputModeRef = useRef<() => boolean>((): boolean => false);
   const connection = useRef<RealtimeVoiceConnection | null>(null);
   const isClosingIntentionally = useRef(false);
   const closeAfterReply = useRef(false);
@@ -285,6 +294,7 @@ export function AssistantProvider({ children }: AssistantProviderProps): React.J
             close();
             return;
           }
+          if (!toolsRunning.current && applyChosenInputModeRef.current()) return;
           if (statusRef.current === "speaking") setStatus(toolsRunning.current ? "thinking" : "listening");
           return;
         case "response-done":
@@ -319,7 +329,7 @@ export function AssistantProvider({ children }: AssistantProviderProps): React.J
     handleLiveEventRef.current = handleLiveEvent;
   }, [handleLiveEvent]);
 
-  const respondRef = useRef<(text: string) => Promise<void>>(async (): Promise<void> => undefined);
+  const respondRef = useRef<(text: string, isSpoken: boolean) => Promise<void>>(async (): Promise<void> => undefined);
   const listenRef = useRef<() => Promise<void>>(async (): Promise<void> => undefined);
 
   const startLive = useCallback(
@@ -420,7 +430,7 @@ export function AssistantProvider({ children }: AssistantProviderProps): React.J
         if (!signal.aborted) setStatus("idle");
         return;
       }
-      await respondRef.current(text);
+      await respondRef.current(text, true);
     } catch (error: unknown) {
       if (signal.aborted) return;
       const message =
@@ -439,22 +449,27 @@ export function AssistantProvider({ children }: AssistantProviderProps): React.J
   }, [listen]);
 
   const respond = useCallback(
-    async (text: string): Promise<void> => {
+    async (text: string, isSpoken: boolean): Promise<void> => {
       const signal = beginOperation();
       addEntry("user", text);
       setErrorMessage(null);
       setStatus("thinking");
+      const reply = async (message: string): Promise<void> => {
+        if (isSpoken) await speak(message);
+        else if (message.trim() !== "") addEntry("assistant", message);
+      };
       try {
         const result = await dependencies.runAssistantTurnService.execute(history.current, text, tools, signal);
         if (signal.aborted) return;
         history.current = result.messages;
-        await speak(result.spokenReply);
+        await reply(result.spokenReply);
         if (signal.aborted || statusRef.current === "closed") return;
         if (result.endsConversation) {
           close();
           return;
         }
-        if (result.pausesListening) {
+        if (applyChosenInputModeRef.current()) return;
+        if (result.pausesListening || !isSpoken || inputModeRef.current !== "live") {
           setStatus("idle");
           return;
         }
@@ -463,7 +478,7 @@ export function AssistantProvider({ children }: AssistantProviderProps): React.J
         if (signal.aborted) return;
         const message = error instanceof Error ? error.message : "Ha fallado el asistente.";
         setErrorMessage(message);
-        await speak(message);
+        if (isSpoken) await speak(message);
         setStatus("idle");
       }
     },
@@ -476,7 +491,16 @@ export function AssistantProvider({ children }: AssistantProviderProps): React.J
 
   const begin = useCallback(
     async (greet: boolean): Promise<void> => {
-      if (await startLive({ greet })) return;
+      inputModeRef.current = savedInputModeRef.current;
+      if (inputModeRef.current === "text") {
+        if (greet) {
+          dependencies.greetingStore.markGreeted();
+          addEntry("assistant", welcomeMessage);
+        }
+        setStatus("idle");
+        return;
+      }
+      if (inputModeRef.current === "live" && (await startLive({ greet }))) return;
       if (greet) {
         dependencies.greetingStore.markGreeted();
         await speak(welcomeMessage);
@@ -484,7 +508,7 @@ export function AssistantProvider({ children }: AssistantProviderProps): React.J
       }
       await listenRef.current();
     },
-    [dependencies.greetingStore, speak, startLive],
+    [addEntry, dependencies.greetingStore, speak, startLive],
   );
 
   const unlockAudio = useCallback((): void => {
@@ -501,6 +525,7 @@ export function AssistantProvider({ children }: AssistantProviderProps): React.J
       return;
     }
     void enableCompass();
+    speechSynthesizer.preload([welcomeMessage]);
     void begin(transcript.length === 0 && !dependencies.greetingStore.hasGreeted());
   }, [
     begin,
@@ -532,8 +557,46 @@ export function AssistantProvider({ children }: AssistantProviderProps): React.J
       return;
     }
     speechSynthesizer.cancel();
-    void begin(false);
+    if (inputModeRef.current === "live") void begin(false);
+    else void listenRef.current();
   }, [begin, enableCompass, resetIdleTimer, speechSynthesizer, unlockAudio]);
+
+  const applyInputMode = useCallback(
+    (inputMode: AssistantInputMode): void => {
+      inputModeRef.current = inputMode;
+      operation.current?.abort();
+      operation.current = null;
+      disconnectLive();
+      speechSynthesizer.cancel();
+      voiceRecorder.release();
+      setErrorMessage(null);
+      if (inputMode === "live") {
+        void begin(false);
+        return;
+      }
+      setMode("turns");
+      setStatus("idle");
+    },
+    [begin, disconnectLive, speechSynthesizer, voiceRecorder],
+  );
+
+  const setInputMode = useCallback(
+    (inputMode: AssistantInputMode): void => {
+      if (inputMode === inputModeRef.current) return;
+      unlockAudio();
+      setAssistantInputMode(inputMode);
+      applyInputMode(inputMode);
+    },
+    [applyInputMode, setAssistantInputMode, unlockAudio],
+  );
+
+  useLayoutEffect((): void => {
+    applyChosenInputModeRef.current = (): boolean => {
+      if (savedInputModeRef.current === inputModeRef.current) return false;
+      applyInputMode(savedInputModeRef.current);
+      return true;
+    };
+  }, [applyInputMode]);
 
   const stopListening = useCallback((): void => {
     operation.current?.abort();
@@ -557,8 +620,12 @@ export function AssistantProvider({ children }: AssistantProviderProps): React.J
         resetIdleTimer();
         return;
       }
+      if (inputModeRef.current !== "live") {
+        void respond(trimmed, false);
+        return;
+      }
       void startLive({ greet: false, initialText: trimmed }).then((isLive: boolean): void => {
-        if (!isLive) void respond(trimmed);
+        if (!isLive) void respond(trimmed, false);
       });
     },
     [addEntry, resetIdleTimer, respond, speechSynthesizer, startLive, unlockAudio],
@@ -578,7 +645,7 @@ export function AssistantProvider({ children }: AssistantProviderProps): React.J
     enabled: (hasVoiceSession && preferences.voiceAssistantConsent) || preferences.spokenGuidance,
     isBusy:
       mode === "live" && isConnected
-        ? isUserSpeaking || status === "speaking"
+        ? isUserSpeaking || status === "thinking" || status === "speaking"
         : status === "listening" || status === "transcribing",
     speak: (text: string): void => {
       const live = connection.current;
@@ -608,6 +675,8 @@ export function AssistantProvider({ children }: AssistantProviderProps): React.J
       lastReply,
       errorMessage,
       canRecord,
+      inputMode: preferences.assistantInputMode,
+      setInputMode,
       open,
       close,
       acceptConsent,
@@ -629,8 +698,10 @@ export function AssistantProvider({ children }: AssistantProviderProps): React.J
       lastReply,
       mode,
       open,
+      preferences.assistantInputMode,
       previewVoice,
       sendText,
+      setInputMode,
       status,
       stopListening,
       talk,

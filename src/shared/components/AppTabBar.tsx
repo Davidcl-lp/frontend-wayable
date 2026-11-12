@@ -43,7 +43,7 @@ export function AppTabBar(): React.JSX.Element {
       </span>
       <ul className="app-tab-bar__list">
         {appTabs.slice(0, 2).map((tab: AppTab): React.JSX.Element => renderTab(tab, pathname))}
-                <li className="app-tab-bar__assistant">
+        <li className="app-tab-bar__assistant">
           <AssistantEntry variant="tab" />
         </li>
         {appTabs.slice(2).map((tab: AppTab): React.JSX.Element => renderTab(tab, pathname))}

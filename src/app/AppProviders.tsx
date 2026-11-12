@@ -27,7 +27,7 @@ export function AppProviders({ children }: AppProvidersProps): React.JSX.Element
         <NavigationSessionProvider>
           <CommunityProvider>
             <AssistantProvider>
-                            <AssistantLauncher />
+              <AssistantLauncher />
               <AssistantEntryProvider render={renderAssistantEntry}>{children}</AssistantEntryProvider>
               <AssistantOverlay />
             </AssistantProvider>
