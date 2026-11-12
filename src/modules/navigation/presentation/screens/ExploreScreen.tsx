@@ -64,7 +64,7 @@ export function ExploreScreen(): React.JSX.Element {
       }
       contentClassName="explore"
     >
-            <div className="explore__panel">
+      <div className="explore__panel">
         <PageIntro
           eyebrow="Islas Canarias · Beta"
           title="¿A dónde vamos hoy?"

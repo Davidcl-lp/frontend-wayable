@@ -203,7 +203,7 @@ export function PlanRouteScreen(): React.JSX.Element {
         La propuesta usa los datos disponibles. Algunos tramos pueden no estar verificados.
       </p>
 
-            <div className="navigation-status">
+      <div className="navigation-status">
         {controller.status.kind === "error" && (
           <Notice tone="danger" role="alert">{controller.status.message}</Notice>
         )}

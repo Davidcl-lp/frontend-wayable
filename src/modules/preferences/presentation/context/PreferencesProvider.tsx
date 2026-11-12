@@ -7,6 +7,7 @@ import {
   useMemo,
   useSyncExternalStore,
 } from "react";
+import { AssistantInputMode } from "@/modules/assistant/domain/models/AssistantInputMode";
 import { VoicePreference } from "@/modules/assistant/domain/models/AssistantVoice";
 import { AccessibilityProfileType } from "@/modules/navigation/domain/models/AccessibilityProfile";
 import { createPreferencesDependencies } from "../../composition/createPreferencesDependencies";
@@ -30,6 +31,7 @@ export interface PreferencesContextValue {
   setVoiceAssistantAutoStart(autoStart: boolean): void;
   setSpokenGuidance(spokenGuidance: boolean): void;
   setAssistantVoice(voice: VoicePreference): void;
+  setAssistantInputMode(mode: AssistantInputMode): void;
 }
 
 export const PreferencesContext = createContext<PreferencesContextValue | undefined>(
@@ -122,6 +124,8 @@ export function PreferencesProvider({
         updatePreferences({ voiceAssistantAutoStart }),
       setSpokenGuidance: (spokenGuidance: boolean): void => updatePreferences({ spokenGuidance }),
       setAssistantVoice: (assistantVoice: VoicePreference): void => updatePreferences({ assistantVoice }),
+      setAssistantInputMode: (assistantInputMode: AssistantInputMode): void =>
+        updatePreferences({ assistantInputMode }),
     }),
     [hasSeenWelcomeThisVisit, isLoaded, preferences],
   );

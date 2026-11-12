@@ -3,6 +3,11 @@ import { getSafeReturnPath } from "@/shared/utils/getSafeReturnPath";
 import { joinClassNames } from "@/shared/utils/joinClassNames";
 import { splitIntoSentences } from "@/modules/assistant/infrastructure/browser/NaturalSpeechSynthesizer";
 import { isVoicePreference, voicePreferences } from "@/modules/assistant/domain/models/AssistantVoice";
+import {
+  assistantInputModeLabels,
+  assistantInputModes,
+  isAssistantInputMode,
+} from "@/modules/assistant/domain/models/AssistantInputMode";
 
 describe("getSafeReturnPath", (): void => {
   it.each([
@@ -60,5 +65,18 @@ describe("voice preferences", (): void => {
     expect(isVoicePreference("alloy")).toBe(false);
     expect(isVoicePreference(null)).toBe(false);
     expect(isVoicePreference(1)).toBe(false);
+  });
+});
+
+describe("assistant input modes", (): void => {
+  it("offers live, dictation and writing with their labels", (): void => {
+    expect([...assistantInputModes]).toEqual(["live", "dictation", "text"]);
+    expect(assistantInputModeLabels.dictation).toBe("Dictado");
+  });
+
+  it("accepts only the known modes read from storage", (): void => {
+    expect(isAssistantInputMode("text")).toBe(true);
+    expect(isAssistantInputMode("push_to_talk")).toBe(false);
+    expect(isAssistantInputMode(undefined)).toBe(false);
   });
 });
