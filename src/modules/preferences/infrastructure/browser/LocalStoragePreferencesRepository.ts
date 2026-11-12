@@ -1,3 +1,4 @@
+import { isAssistantInputMode } from "@/modules/assistant/domain/models/AssistantInputMode";
 import { isVoicePreference } from "@/modules/assistant/domain/models/AssistantVoice";
 import { PreferencesRepository } from "../../application/repositories/PreferencesRepository";
 import { normalizeAccessibilityProfiles } from "@/modules/navigation/domain/models/AccessibilityProfile";
@@ -50,5 +51,6 @@ function parsePreferences(value: unknown): UserPreferences {
     voiceAssistantAutoStart: record.voiceAssistantAutoStart === true,
     spokenGuidance: record.spokenGuidance === true,
     assistantVoice: isVoicePreference(record.assistantVoice) ? record.assistantVoice : "marin",
+    assistantInputMode: isAssistantInputMode(record.assistantInputMode) ? record.assistantInputMode : "live",
   };
 }

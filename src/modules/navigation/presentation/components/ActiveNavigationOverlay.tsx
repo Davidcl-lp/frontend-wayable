@@ -72,7 +72,7 @@ export function ActiveNavigationOverlay({
       </Card>
 
       <Card className="active-navigation__controls">
-                <div className="active-navigation__progress">
+        <div className="active-navigation__progress">
           <strong>{formatDistance(remainingDistance)}</strong>
           <span>
             <FiClock aria-hidden="true" />
@@ -88,7 +88,7 @@ export function ActiveNavigationOverlay({
         </div>
       </Card>
 
-            <p className="sr-only" role="status">
+      <p className="sr-only" role="status">
         {announcement === null ? "" : describeGuidanceEvent(announcement.event, destination.label)}
       </p>
     </section>
