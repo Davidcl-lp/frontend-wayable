@@ -116,8 +116,9 @@ export function AssistantOverlay(): React.JSX.Element | null {
         <div className="assistant-overlay__panel assistant-consent">
           <h2 id="assistant-consent-title">Antes de empezar</h2>
           <p>
-            El asistente te deja usar Wayable hablando, sin tocar botones. Para entenderte, tu voz y lo que te
-            responde se envían a <strong>OpenAI</strong>, una empresa de Estados Unidos.
+            El asistente es una <strong>inteligencia artificial</strong>: te deja usar Wayable hablando, sin tocar
+            botones. Para entenderte, tu voz y lo que te responde se envían a <strong>OpenAI</strong>, una empresa de
+            Estados Unidos.
           </p>
           <p>No digas tu nombre, tu contraseña ni otros datos personales. No se guardan grabaciones en Wayable.</p>
           <p>
