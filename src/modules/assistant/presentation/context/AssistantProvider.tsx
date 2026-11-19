@@ -73,9 +73,10 @@ export interface AssistantContextValue {
 
 export const AssistantContext = createContext<AssistantContextValue | undefined>(undefined);
 
-const welcomeMessage = "Hola, soy Pío, de Wayable. Dime a dónde quieres ir o qué necesitas.";
+const welcomeMessage =
+  "Hola, soy Pío, el asistente de inteligencia artificial de Wayable. Dime a dónde quieres ir o qué necesitas.";
 const consentSummary =
-  "Para entenderte, lo que digas se envía a OpenAI. No digas datos personales. Si aceptas, pulsa Aceptar y empezar.";
+  "Soy una inteligencia artificial. Para entenderte, lo que digas se envía a OpenAI. No digas datos personales. Si aceptas, pulsa Aceptar y empezar.";
 const notHeardMessage = "No te he oído. Toca la pantalla cuando quieras hablar.";
 const greetingNote = `La aplicación ya ha saludado a la persona diciendo: "${welcomeMessage}". No repitas este saludo ni te vuelvas a presentar en esta conversación salvo que te lo pidan.`;
 const disconnectedMessage = "Se ha cortado la conexión. Toca para seguir hablando.";
