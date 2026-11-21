@@ -14,7 +14,7 @@ export default function LegalNoticePage(): React.JSX.Element {
       <section>
         <h2 className="section-title">Rutas e información disponible</h2>
         <p>El cálculo está limitado a las Islas Canarias. Wayable recomienda recorridos según las necesidades elegidas y los datos disponibles. Puede haber información incompleta, antigua o incorrecta. La cobertura de datos y el consenso comunitario no garantizan que un trayecto sea transitable o seguro.</p>
-        <p>La navegación muestra el trazado y la posición cuando autorizas el GPS; no ofrece instrucciones giro a giro completas. Comprueba las condiciones reales del entorno. El servicio no sustituye asistencia personal ni servicios de emergencia.</p>
+        <p>La navegación sigue tu posición cuando autorizas el GPS y te indica cada maniobra con texto, voz y vibración. Las indicaciones son una ayuda: comprueba siempre las condiciones reales del entorno. El servicio no sustituye asistencia personal ni servicios de emergencia.</p>
       </section>
       <section>
         <h2 className="section-title">Cuenta y aportaciones</h2>
